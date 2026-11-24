@@ -81,7 +81,7 @@ simulate_one_trial <- function(
   dat
 }
 
-fit_models <- function(dat, fit_constrained = TRUE) {
+fit_models <- function(dat, fit_constrained = TRUE, fit_ar1 = FALSE) {
   t_max <- max(dat$visit)
   post <- dat[dat$visit > 0, ]
   post$visit_f <- droplevels(post$visit_f)
@@ -89,12 +89,12 @@ fit_models <- function(dat, fit_constrained = TRUE) {
 
   # Model 1: random-slopes (linear in time), unconstrained. Includes
   # a treatment main effect even though trt is randomized and the
-  # model is fit to post-baseline data only (t = 0 excluded), so the
-  # main effect is not identified against a true baseline difference
-  # of 0. The 18-month contrast below discards the fitted main
-  # effect and uses only the interaction * 1.5, which is an
-  # incomplete model-implied contrast (pub_review whitepaper
-  # 2026-08-16, major issue 2).
+  # model is fit to post-baseline data only (t = 0 excluded). The
+  # main effect is the extrapolated intercept difference at t = 0. It
+  # is estimable but redundant under randomization, and it is highly
+  # collinear with the interaction. The 18-month contrast below
+  # discards the fitted main effect and uses only the interaction *
+  # 1.5, which is an incomplete model-implied contrast.
   fit_slope <- tryCatch({
     lme(
       y ~ trt_f * time_yr,
@@ -108,17 +108,40 @@ fit_models <- function(dat, fit_constrained = TRUE) {
     )
   }, error = function(e) NULL)
 
-  # Model 1b: constrained random-slopes model that omits the
-  # treatment main effect, imposing equality of the two arms at
-  # baseline (as in cLDA; Liang and Zeger 2000). This is the
-  # estimator remediation called for in major issue 2: it removes
-  # the redundant, unidentified main effect that inflates the
-  # interaction variance under the unconstrained specification.
+  # Model 1b: common-intercept random-slopes model that omits the
+  # treatment main effect, so the two arms' fitted lines meet at the
+  # unobserved t = 0. This is not cLDA (Liang and Zeger 2000; Lu
+  # 2010), which also puts the baseline measurement in the response
+  # vector; here baseline is excluded. Dropping the main effect
+  # removes a parameter that is redundant under randomization.
   fit_slope_c <- if (fit_constrained) {
     tryCatch({
       lme(
         y ~ time_yr + trt_f:time_yr,
         random = ~ time_yr | id,
+        data = post,
+        control = lmeControl(
+          opt = "optim",
+          maxIter = 200,
+          msMaxIter = 200
+        )
+      )
+    }, error = function(e) NULL)
+  } else {
+    NULL
+  }
+
+  # Model 1c (opt-in, off by default so the cached sim_08 results
+  # still regenerate): the common-intercept model with an AR(1)
+  # within-subject residual, matching the generating model's error
+  # structure. Used to test whether the default model's liberal
+  # type I error comes from ignoring the AR(1) residual.
+  fit_slope_c_ar1 <- if (fit_ar1) {
+    tryCatch({
+      lme(
+        y ~ time_yr + trt_f:time_yr,
+        random = ~ time_yr | id,
+        correlation = corAR1(form = ~ visit_num | id),
         data = post,
         control = lmeControl(
           opt = "optim",
@@ -189,6 +212,28 @@ fit_models <- function(dat, fit_constrained = TRUE) {
     results$slope_c <- c(
       est = NA, se = NA, pval = NA, converged = 0
     )
+  }
+
+  if (fit_ar1) {
+    results$slope_c_ar1 <- c(
+      est = NA, se = NA, pval = NA, converged = 0
+    )
+    if (!is.null(fit_slope_c_ar1)) {
+      cf_a <- summary(fit_slope_c_ar1)$tTable
+      row_a <- intersect(
+        c("time_yr:trt_factive", "trt_factive:time_yr"),
+        rownames(cf_a)
+      )
+      if (length(row_a) == 1) {
+        t_max_yr <- t_max / 12
+        results$slope_c_ar1 <- c(
+          est = cf_a[row_a, "Value"] * t_max_yr,
+          se = cf_a[row_a, "Std.Error"] * t_max_yr,
+          pval = cf_a[row_a, "p-value"],
+          converged = 1
+        )
+      }
+    }
   }
 
   # --- Extract categorical MMRM results ---
@@ -277,8 +322,13 @@ run_simulation_parallel <- function(
     n_rep     = 1000,
     kappa_vec = c(0.3, 0.5, 0.7, 1.0, 1.5, 2.0, 3.0),
     mc.cores  = max(1, parallel::detectCores() - 1),
+    n_chunks_per_kappa = NULL,
+    fit_ar1   = FALSE,
     ...
 ) {
+  # The job partition decides which RNG substream each replicate
+  # uses. By default it depends on mc.cores; pass n_chunks_per_kappa
+  # to fix it so results do not depend on the host's core count.
   # Parallel driver for the same data-generating/fitting logic as
   # run_simulation(), used only because a full n_rep = 1000 x 7-kappa
   # x 3-model design (~1.7 s/replicate on this hardware) is
@@ -301,7 +351,9 @@ run_simulation_parallel <- function(
     )
   }
 
-  n_chunks_per_kappa <- max(1, ceiling(mc.cores / length(kappa_vec)))
+  if (is.null(n_chunks_per_kappa)) {
+    n_chunks_per_kappa <- max(1, ceiling(mc.cores / length(kappa_vec)))
+  }
   chunk_size <- ceiling(n_rep / n_chunks_per_kappa)
 
   jobs <- list()
@@ -332,8 +384,8 @@ run_simulation_parallel <- function(
       for (r in seq_len(n_j)) {
         rep_id <- job$rep_start + r - 1
         dat <- simulate_one_trial(kappa = job$kappa, ...)
-        fits <- fit_models(dat)
-        out[[r]] <- data.frame(
+        fits <- fit_models(dat, fit_ar1 = fit_ar1)
+        row_r <- data.frame(
           kappa        = job$kappa,
           rep          = rep_id,
           slope_est    = fits$slope["est"],
@@ -350,6 +402,13 @@ run_simulation_parallel <- function(
           cat_conv     = fits$cat["converged"],
           row.names    = NULL
         )
+        if (fit_ar1) {
+          row_r$slope_c_ar1_est  <- fits$slope_c_ar1[["est"]]
+          row_r$slope_c_ar1_se   <- fits$slope_c_ar1[["se"]]
+          row_r$slope_c_ar1_pval <- fits$slope_c_ar1[["pval"]]
+          row_r$slope_c_ar1_conv <- fits$slope_c_ar1[["converged"]]
+        }
+        out[[r]] <- row_r
       }
       do.call(rbind, out)
     },
@@ -454,4 +513,93 @@ summarize_results <- function(res, true_delta = -0.45) {
       ),
       .groups = "drop"
     )
+}
+
+#' True value of the slope estimand
+#'
+#' The slope estimand is the between-arm difference in the
+#' least-squares rate of change of the true mean trajectory over the
+#' post-baseline visits, scaled to the 18-month horizon. For
+#' balanced, complete data the unconstrained random-slopes model's
+#' interaction estimate targets exactly this quantity, because its
+#' mean model contains each subject's random-effects design.
+#'
+#' @param kappa Shape parameter(s) of the treatment effect.
+#' @param delta Treatment effect at the final visit.
+#' @param visits Post-baseline visit months used in the fit.
+#' @return Numeric vector, one value per `kappa`.
+slope_estimand <- function(
+    kappa,
+    delta  = -0.45,
+    visits = c(3, 6, 9, 12, 15, 18)
+) {
+  t_max <- max(visits)
+  t_yr <- visits / 12
+  vapply(kappa, function(k) {
+    g <- delta * (visits / t_max)^k
+    stats::cov(t_yr, g) / stats::var(t_yr) * (t_max / 12)
+  }, numeric(1))
+}
+
+#' Degrees of freedom implied by a two-sided t-test p-value
+#'
+#' The saved results store each contrast's estimate, SE, and
+#' two-sided p-value but not its degrees of freedom. This recovers
+#' the df by solving `2 * pt(-|est / se|, df) = pval` for `df`.
+#' Rows where the p-value is too close to 0 or 1 to pin the df down
+#' return `NA`.
+#'
+#' @param est,se,pval Numeric vectors of equal length.
+#' @return Numeric vector of implied degrees of freedom.
+implied_df <- function(est, se, pval) {
+  t_abs <- abs(est / se)
+  vapply(seq_along(t_abs), function(i) {
+    p <- pval[i]
+    t_i <- t_abs[i]
+    if (!is.finite(p) || !is.finite(t_i) || p < 1e-10 || p > 0.5) {
+      return(NA_real_)
+    }
+    f <- function(log_df) 2 * stats::pt(-t_i, exp(log_df)) - p
+    bounds <- log(c(1, 1e7))
+    if (sign(f(bounds[1])) == sign(f(bounds[2]))) return(NA_real_)
+    exp(stats::uniroot(f, bounds, tol = 1e-10)$root)
+  }, numeric(1))
+}
+
+#' Coverage using each model's own reference distribution
+#'
+#' `summarize_results()` uses the normal critical value 1.96 for all
+#' models. This recomputes coverage with a t critical value whose df
+#' is the median df implied by each model's own p-values (residual
+#' df for the `lme` fits, Satterthwaite df for `mmrm`).
+#'
+#' @param res Raw replicate results (`sim_08.rds$res`).
+#' @param true_delta True treatment effect at the final visit.
+#' @param models Model prefixes in `res`.
+#' @return Tibble with `kappa`, then `<model>_df`, `<model>_crit`,
+#'   and `<model>_coverage_t` for each model.
+coverage_model_df <- function(
+    res,
+    true_delta = -0.45,
+    models = c('slope', 'slope_c', 'cat')
+) {
+  out <- tibble::tibble(kappa = sort(unique(res$kappa)))
+  for (m in models) {
+    est <- res[[paste0(m, '_est')]]
+    se <- res[[paste0(m, '_se')]]
+    df_m <- stats::median(
+      implied_df(est, se, res[[paste0(m, '_pval')]]),
+      na.rm = TRUE
+    )
+    crit <- stats::qt(0.975, df_m)
+    covered <- abs(est - true_delta) < crit * se
+    out[[paste0(m, '_df')]] <- df_m
+    out[[paste0(m, '_crit')]] <- crit
+    out[[paste0(m, '_coverage_t')]] <- as.numeric(
+      tapply(covered, res$kappa, mean, na.rm = TRUE)[
+        as.character(out$kappa)
+      ]
+    )
+  }
+  out
 }

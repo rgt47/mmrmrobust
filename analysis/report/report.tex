@@ -49,9 +49,6 @@
 \makeatletter
 \patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
 \makeatother
-% Allow footnotes in longtable head/foot
-\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
-\makesavenoteenv{longtable}
 \usepackage{graphicx}
 \makeatletter
 \newsavebox\pandoc@box
@@ -139,8 +136,8 @@
   \renewcommand{\headrulewidth}{0pt}%
   \renewcommand{\footrulewidth}{0.4pt}}
 \renewcommand{\stampsource}{\textasciitilde{}/\allowbreak{}prj/\allowbreak{}res/\allowbreak{}08-mmrm-linearity-robust/\allowbreak{}mmrmrobust/\allowbreak{}analysis/\allowbreak{}report/\allowbreak{}report.Rmd}
-\renewcommand{\stamptime}{2026-08-20 18:40 PDT}
-\renewcommand{\stampversion}{\detokenize{e316ee7-wip}}
+\renewcommand{\stamptime}{2026-11-23 12:48 PST}
+\renewcommand{\stampversion}{\detokenize{049eca1-wip}}
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{booktabs}
@@ -178,7 +175,7 @@
 
 \title{Bias and Power of Slope Versus Final-Visit Estimands Under Nonlinear Treatment Effects in Alzheimer's Disease Trials}
 \author{Ronald G. Thomas, Ph.D.\thanks{Wertheim School of Public Health, UCSD; ORCID: 0000-0003-1686-4965}}
-\date{August 20, 2026}
+\date{November 23, 2026}
 
 \begin{document}
 \maketitle
@@ -191,42 +188,41 @@
 \section*{Abstract}\label{abstract}
 \addcontentsline{toc}{section}{Abstract}
 
-We use Monte Carlo simulation to quantify how nonlinearity in
-the treatment effect trajectory affects the bias, coverage,
-and power of a random-slopes mixed model relative to a
-categorical-time MMRM, in the setting of an 18-month
-Alzheimer's disease trial with CDR-SB as the endpoint and a
-fixed total treatment effect of \(-0.45\) points at month 18
-(matching CLARITY-AD). Across seven values of a shape
-parameter \(\kappa\) spanning early-onset to delayed-onset
-treatment effect trajectories, the random-slopes model is
-approximately unbiased only near \(\kappa = 1\) (exact
-linearity) and its bias grows to
-0.225
-points (versus a true effect of \(-0.45\)) at the most convex
-trajectory examined (\(\kappa = 0.3\));
-its 95\% CI coverage falls as low as
-0.827 in the same
-condition. The categorical-time MMRM remains approximately
-unbiased and maintains coverage at or above
-0.941 across all
-conditions examined. Contrary to the conventional expectation
-that a correctly specified parsimonious mean structure is more
-efficient, the unconstrained random-slopes model does not
-achieve higher power than the categorical-time MMRM even under
-exact linearity in this design; we show this is attributable in
-part to an estimator choice (an unidentified treatment main
-effect retained in a model fit to post-baseline data only)
-rather than to the linearity assumption per se. A full-scale
-(\(n_{\mathrm{rep}} = 1000\) per \(\kappa\)) evaluation of a
-constrained alternative that removes this main effect
-closes the power gap with the categorical-time MMRM under exact linearity
-(constrained power
-0.678 versus
-0.619 at
-\(\kappa = 1\)), while a separate null-scenario simulation
-confirms all three estimators control type I error near the
-nominal 0.05 level.
+We use Monte Carlo simulation to compare three analyses of
+an 18-month Alzheimer's disease trial with CDR-SB as the
+endpoint. The treatment effect is \(-0.45\) points at month 18,
+as in CLARITY-AD. A shape parameter \(\kappa\) sets its path
+over time. Seven values span early-onset to delayed-onset
+effects. The analyses are an unconstrained random-slopes
+model, a common-intercept random-slopes model, and a
+categorical-time MMRM. All three use post-baseline data only.
+When \(\kappa \neq 1\), the slope estimand differs from the
+final-visit estimand. The largest gap is
+0.231 points, at
+\(\kappa = 0.3\). The unconstrained model
+is approximately unbiased for the slope estimand at every
+\(\kappa\). The categorical-time MMRM is approximately unbiased
+for the final-visit estimand. Its coverage is at or above
+0.941. The unconstrained model
+has less power than the categorical-time MMRM at
+\(\kappa =\) 0.3, 0.5, 0.7, and 1. At \(\kappa = 1\) its power
+is 0.515, against
+0.619. It has similar or
+higher power at \(\kappa =\) 1.5, 2, and 3. There
+the slope estimand is larger than the final-visit effect.
+Dropping the redundant treatment main effect raises power at
+\(\kappa = 1\) to
+0.678. However, this
+common-intercept model may have inflated type I error. Over
+two null runs it rejected a true null hypothesis in
+124 of 2000 trials (exact binomial
+\(p = 0.016\)). After size adjustment
+its power at \(\kappa = 1\) is
+0.636, against
+0.608 for the
+categorical-time MMRM. The other two models had type I error
+near 0.05. These results come from one design point, with no
+dropout and no baseline adjustment.
 
 \textbf{Keywords:} mixed model for repeated measures; random
 slopes; Alzheimer's disease; CDR-SB; estimand; simulation
@@ -235,235 +231,260 @@ study; nonlinearity.
 \section*{Data and code availability}\label{data-and-code-availability}
 \addcontentsline{toc}{section}{Data and code availability}
 
-The simulation driver (\texttt{analysis/scripts/sim\_mmrm\_linearity.R}),
-the report source (\texttt{analysis/report/report.Rmd}), and this
-compendium's \texttt{renv.lock} are version-controlled in the
-\texttt{mmrmrobust} repository. \texttt{analysis/scripts/run\_sim\_08.R}
-reproduces the cached simulation output loaded by this report
-(\texttt{analysis/data/derived\_data/sim\_08.rds}); see the
-Reproducibility statement at the end of this document for the
-exact command and RNG settings used.
+The \texttt{mmrmrobust} repository holds the simulation driver
+(\texttt{analysis/scripts/sim\_mmrm\_linearity.R}) under version
+control. It also holds the report source
+(\texttt{analysis/report/report.Rmd}) and this compendium's
+\texttt{renv.lock}. Three scripts in \texttt{analysis/scripts/} produce
+the cached simulation output that this report loads from
+\texttt{analysis/data/derived\_data/}. The Reproducibility statement
+at the end of this document gives the exact commands and RNG
+settings.
 
 \section{Introduction}\label{introduction}
 
 \subsection{The CDR-SB as a primary endpoint in AD trials}\label{the-cdr-sb-as-a-primary-endpoint-in-ad-trials}
 
-The Clinical Dementia Rating Sum of Boxes (CDR-SB) has
-become the primary efficacy endpoint for disease-modifying
-trials in early Alzheimer's disease (AD). The instrument
-integrates cognition and function into a single composite
-score ranging from 0 to 18, and it demonstrates superior
-responsiveness to change in early-stage populations compared
-with traditional cognitive scales such as the ADAS-Cog\textsuperscript{\citeproc{ref-cedarbaum2013rationale}{1},\citeproc{ref-coley2011suitability}{2}}. A parallel
-line of work has instead built composite cognitive endpoints
-for the preclinical stage, such as the Preclinical Alzheimer
-Cognitive Composite\textsuperscript{\citeproc{ref-donohue2014pacc}{3}}; CDR-SB remains the
-dominant choice once clinical impairment is present, which
-is the setting considered here. Annual
-CDR-SB progression rates in placebo arms of recent trials
-are approximately 1.3 to 1.7 points per year for
-participants with baseline CDR global scores of 0.5 to 1.0\textsuperscript{\citeproc{ref-cedarbaum2013rationale}{1},\citeproc{ref-hartz2025clinical}{4}}.
+The Clinical Dementia Rating Sum of Boxes (CDR-SB) is now
+the primary efficacy endpoint for disease-modifying trials
+in early Alzheimer's disease (AD). The instrument combines
+cognition and function into one composite score from 0 to
+18. In early-stage populations it responds to change better
+than older cognitive scales such as the ADAS-Cog\textsuperscript{\citeproc{ref-cedarbaum2013rationale}{1},\citeproc{ref-coley2011suitability}{2}}. A separate
+line of work has built composite cognitive endpoints for the
+preclinical stage. One example is the Preclinical Alzheimer
+Cognitive Composite\textsuperscript{\citeproc{ref-donohue2014pacc}{3}}. We note that CDR-SB
+remains the dominant choice once clinical impairment is
+present. That is the setting we consider here. In placebo
+arms of recent trials, CDR-SB progresses roughly 1.3 to 1.7
+points per year. This applies to participants with baseline
+CDR global scores of 0.5 to 1.0\textsuperscript{\citeproc{ref-cedarbaum2013rationale}{1},\citeproc{ref-hartz2025clinical}{4}}.
 
 \subsection{Treatment effects from recent anti-amyloid trials}\label{treatment-effects-from-recent-anti-amyloid-trials}
 
 The approval of lecanemab and the positive results for
-donanemab have provided the first evidence that
-amyloid-targeting therapies can slow clinical decline on
-CDR-SB. In the CLARITY-AD trial, lecanemab reduced 18-month
-CDR-SB worsening by 0.45 points (27\% slowing) relative to
-placebo, with the treatment arm declining 1.21 points
-versus 1.66 in placebo\textsuperscript{\citeproc{ref-vandyck2023lecanemab}{5}}. The
-TRAILBLAZER-ALZ 2 trial of donanemab demonstrated a similar
-magnitude of slowing on CDR-SB in participants with
-low/medium tau burden\textsuperscript{\citeproc{ref-sims2023donanemab}{6}}. By contrast, the
-earlier Phase 3 studies of aducanumab did not show a
-consistent CDR-SB benefit across trials\textsuperscript{\citeproc{ref-budd2022aducanumab}{7}}, underscoring that both the magnitude
-and the shape of the treatment-effect trajectory are
-empirical questions rather than assured features of
-amyloid-targeting therapy. In the two positive trials,
-inspection of the CDR-SB trajectories over time reveals a
-non-constant treatment difference: the separation between
-arms widens gradually, with the rate of separation
-appearing to change across the 18-month follow-up period.
+donanemab gave the first evidence that amyloid-targeting
+therapies can slow clinical decline on CDR-SB. In the
+CLARITY-AD trial, lecanemab reduced 18-month CDR-SB worsening
+by 0.45 points (27\% slowing) relative to placebo. The
+treatment arm declined 1.21 points, against 1.66 in placebo\textsuperscript{\citeproc{ref-vandyck2023lecanemab}{5}}. The TRAILBLAZER-ALZ 2 trial of
+donanemab showed slowing of a similar size on CDR-SB in
+participants with low/medium tau burden\textsuperscript{\citeproc{ref-sims2023donanemab}{6}}. However, the earlier Phase 3 studies
+of aducanumab did not show a consistent CDR-SB benefit across
+trials\textsuperscript{\citeproc{ref-budd2022aducanumab}{7}}. We take this as a reminder that
+the size of the treatment effect is an empirical question.
+The shape of its trajectory is also an empirical question,
+and neither is an assured feature of amyloid-targeting
+therapy. In the two positive trials, the CDR-SB trajectories
+show a treatment difference that is not constant over time.
+The separation between arms widens gradually. Its rate
+appears to change across the 18-month follow-up period.
 
 \subsection{The linearity question}\label{the-linearity-question}
 
-Both regulatory agencies and the statistical community have
-debated the choice between two estimands for these trials:
+Regulatory agencies and the statistical community have both
+debated the choice between two estimands for these trials.
+We shall present the two in turn.
 
 \begin{itemize}
 \item
-  \textbf{Final-visit estimand:} The between-group difference in
-  mean change from baseline at the last scheduled visit
-  (e.g., month 18). This corresponds to the categorical-time
-  MMRM, which places no parametric constraint on how the mean
-  response evolves over time\textsuperscript{\citeproc{ref-mallinckrodt2008recommendations}{8}}.
+  Final-visit estimand: the between-group difference in mean
+  change from baseline at the last scheduled visit (e.g.,
+  month 18). This corresponds to the categorical-time MMRM.
+  That model places no parametric constraint on how the mean
+  response changes over time\textsuperscript{\citeproc{ref-mallinckrodt2008recommendations}{8}}.
 \item
-  \textbf{Slope estimand:} The between-group difference in the
-  rate of change per unit time. This corresponds to a
-  random-slopes mixed model that assumes the treatment
+  Slope estimand: the between-group difference in the rate
+  of change per unit time. This corresponds to a
+  random-slopes mixed model. That model assumes the treatment
   effect accumulates linearly over the follow-up period.
 \end{itemize}
 
-The U.S. Food and Drug Administration's 2018 draft guidance
-on early AD drug development discusses the use of slope
-analyses as a potentially more sensitive approach for
-detecting disease-modifying effects, particularly when the
-mechanism is expected to produce a constant rate of slowing\textsuperscript{\citeproc{ref-fda2018guidance}{9}}. The European Medicines Agency's guideline
-similarly acknowledges slope-based endpoints for
-disease-modification claims, while also noting that the
-assumption of constant treatment effect rates must be
-verified\textsuperscript{\citeproc{ref-ema2018guideline}{10}}. The ICH E9(R1) addendum on
-estimands provides the formal framework for distinguishing
-these two targets of estimation, emphasizing that the choice
-of estimand should precede the choice of statistical model\textsuperscript{\citeproc{ref-ich2019e9r1}{11}}.
+The European Medicines Agency's guideline states that a
+hypothesis of disease modification fits best with a
+comparison of rates of change over time (slope analysis).
+On the other hand, it notes that it is not yet clear whether
+linearity holds once a treatment intervenes. Nor is it clear
+whether the treatment effect stays constant over the course
+of treatment\textsuperscript{\citeproc{ref-ema2018guideline}{9(pp16-17)}}. The U.S. Food and
+Drug Administration's 2018 draft guidance on early AD takes a
+different route. It treats a persistent effect on disease
+course as the evidence of disease modification. It names
+randomized-start or randomized-withdrawal designs as the most
+convincing way to show such an effect. It does not discuss
+slope analyses\textsuperscript{\citeproc{ref-fda2018guidance}{10}}. The ICH E9(R1) addendum on
+estimands gives the formal framework for telling these two
+targets of estimation apart. It asks that the protocol
+define a primary estimand first. The main estimator should
+then be aligned with that estimand\textsuperscript{\citeproc{ref-ich2019e9r1}{11}}.
 
 \subsection{Why linearity may not hold}\label{why-linearity-may-not-hold}
 
 Several biological and design factors suggest that the
-treatment effect in AD trials is unlikely to be perfectly
-linear in time:
+treatment effect in AD trials is unlikely to be exactly
+linear in time. We broach three such factors below.
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
 \item
-  \textbf{Delayed pharmacodynamic onset.} Anti-amyloid
-  antibodies require weeks to months to achieve meaningful
-  amyloid clearance. The clinical benefit may lag behind
-  the biological effect, producing a delayed-onset or
-  concave treatment effect trajectory (the effect
-  accelerates over time).
+  Delayed pharmacodynamic onset. Anti-amyloid antibodies
+  need weeks to months to clear a meaningful amount of
+  amyloid. The clinical benefit may lag behind the
+  biological effect. This would produce a delayed-onset
+  treatment effect trajectory. That is, the effect
+  accelerates over time.
 \item
-  \textbf{Plateau or diminishing returns.} Conversely, if the
-  treatment primarily benefits patients at earlier disease
-  stages, the marginal benefit per additional month of
-  treatment could decrease as disease progresses,
-  producing a convex (early-onset) trajectory.
+  Plateau or diminishing returns. Conversely, the treatment
+  may mainly benefit patients at earlier disease stages. In
+  that case the benefit from each added month of treatment
+  could shrink as disease progresses. The result would be an
+  early-onset trajectory.
 \item
-  \textbf{Nonlinear placebo progression.} Even if the treatment
-  modifies the underlying rate by a constant fraction,
-  nonlinearity in the natural disease trajectory
-  (documented by\textsuperscript{\citeproc{ref-jamalian2023modeling}{12}} using nonlinear
-  mixed-effect models) would produce a nonlinear absolute
-  treatment difference over time.
+  Nonlinear placebo progression. Suppose the treatment
+  changes the underlying rate by a constant fraction. The
+  natural disease trajectory is itself nonlinear, as\textsuperscript{\citeproc{ref-jamalian2023modeling}{12}} showed with nonlinear mixed-effect
+  models. The absolute treatment difference would then be
+  nonlinear over time.
 \end{enumerate}
 
-Despite the clinical relevance of this question, limited
-simulation evidence exists quantifying how much nonlinearity
-the random-slopes model can tolerate.\textsuperscript{\citeproc{ref-chen2018simulation}{13}}
-compared the slope model with the categorical-time MMRM for
-ADAS-Cog data, finding that the slope model is more powerful
-when linearity approximately holds, but biased otherwise.
-That study, however, did not systematically vary the degree
-of nonlinearity, nor did it focus on CDR-SB.
+The question is clinically relevant. Unfortunately, to the
+best of our knowledge, little simulation evidence measures
+how much nonlinearity the random-slopes model can tolerate.\textsuperscript{\citeproc{ref-chen2018simulation}{13}} compared the slope model with the
+categorical-time MMRM for ADAS-Cog data. They found the slope
+model more powerful when linearity roughly holds, and biased
+otherwise. However, that study did not vary the degree of
+nonlinearity in a systematic way. Nor did it focus on CDR-SB.
+Other work offers models built for trajectories that are not
+linear. These include proportional constrained longitudinal
+data analysis\textsuperscript{\citeproc{ref-wang2022proportional}{14}}, progression models
+for repeated measures\textsuperscript{\citeproc{ref-raket2022progression}{15}}, and natural
+cubic splines\textsuperscript{\citeproc{ref-donohue2023splines}{16}}. We do not evaluate these
+models here.
 
 \subsection{Present study}\label{present-study}
 
-We use Monte Carlo simulation to evaluate the
-robustness of a random-slopes mixed model (a linear
-mixed-effects model, not itself an MMRM in the clinical-trials
-sense; see Methods) to departures from linearity in the
-treatment effect trajectory. We simulate 18-month AD trials
-with CDR-SB as the primary endpoint, visits at 3-month
-intervals, and a total treatment effect of \(-0.45\) points at
-month 18 (matching CLARITY-AD). We parameterize the shape of
-the treatment effect trajectory using a power function
-\(g(t) = (t/t_{\max})^\kappa\), where \(\kappa = 1\) yields a
-linear effect, \(\kappa < 1\) yields an early-onset (convex)
-pattern, and \(\kappa > 1\) yields a delayed-onset (concave)
-pattern. We compare three analysis models:
+We begin with a Monte Carlo simulation of a random-slopes
+mixed model. This is a linear mixed-effects model, not itself
+an MMRM in the clinical-trials sense (see Methods). The aim
+is to measure its robustness to departures from linearity in
+the treatment effect trajectory. We simulate 18-month AD
+trials with CDR-SB as the primary endpoint and visits at
+3-month intervals. The total treatment effect is \(-0.45\)
+points at month 18 (matching CLARITY-AD). We describe the
+shape of the treatment effect trajectory with a power
+function \(g(t) = (t/t_{\max})^\kappa\). Here \(\kappa = 1\)
+gives a linear effect. A value \(\kappa < 1\) gives an
+early-onset pattern, and a value \(\kappa > 1\) gives a
+delayed-onset pattern. We use these two terms throughout.
+(The shape function \(g\) is concave for \(\kappa < 1\) and
+convex for \(\kappa > 1\). The signed effect \(\delta g(t)\)
+reverses this, because \(\delta < 0\).) We compare three
+analysis models:
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  An \textbf{unconstrained random-slopes model} that fits
-  treatment-by-time as a linear interaction (retaining a
-  treatment main effect) and extracts the treatment contrast
-  at 18 months from the interaction term alone.
+  An unconstrained random-slopes model. It fits
+  treatment-by-time as a linear interaction and retains a
+  treatment main effect. It takes the treatment contrast at
+  18 months from the interaction term alone.
 \item
-  A \textbf{constrained random-slopes model} that omits the
-  treatment main effect, imposing equality of the two arms at
-  baseline.
+  A common-intercept random-slopes model. It omits the
+  treatment main effect. As a result, the two arms' fitted
+  lines meet at the unobserved baseline.
 \item
-  A \textbf{categorical-time MMRM} that fits treatment-by-visit
-  as an unstructured interaction and extracts the treatment
-  contrast at the final visit.
+  A categorical-time MMRM. It fits treatment-by-visit as an
+  unstructured interaction. It takes the treatment contrast
+  at the final visit.
 \end{enumerate}
 
-We evaluate bias, empirical standard error, model-based
-standard error, power (proportion of \(p < 0.05\)), and 95\%
-confidence interval coverage across a range of \(\kappa\)
-values, and additionally report empirical type I error for all
-three models in a separate null-scenario (\(\delta = 0\))
-simulation.
+When \(\kappa \neq 1\) the two random-slopes models and the
+categorical-time MMRM target different estimands. We
+therefore report bias against each estimand. We evaluate
+bias, empirical standard error, and model-based standard
+error across a range of \(\kappa\) values. We also
+evaluate power (proportion of \(p < 0.05\)) and 95\% confidence
+interval coverage. In addition, we report empirical type I
+error for all three models in a separate null-scenario
+(\(\delta = 0\)) simulation.
 
 \section{Methods}\label{methods}
 
 \subsection{ADEMP structure}\label{ademp-structure}
 
-Following Morris, White, and Crowther\textsuperscript{\citeproc{ref-morris2019using}{14}}, the
-simulation is reported under the ADEMP framework.
+We follow Morris, White, and Crowther\textsuperscript{\citeproc{ref-morris2019using}{17}} and
+report the simulation under the ADEMP framework.
 
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Aims.} Quantify the robustness of a random-slopes model fit
-  (which imposes linear-in-time treatment effects) to nonlinear
-  treatment trajectories governed by the shape parameter \(\kappa\).
+  \textbf{Aims.} Measure the robustness of a random-slopes model
+  fit to nonlinear treatment trajectories. The model imposes
+  linear-in-time treatment effects. The shape parameter
+  \(\kappa\) governs the true trajectory.
 \item
-  \textbf{Data-generating mechanism.} A longitudinal model where the
-  treatment effect accrues as \(g(t, \kappa) = (t / t_{\max})^\kappa\),
-  with \(\kappa\) varied across \(\{0.3, 0.5, 0.7, 1.0, 1.5, 2.0, 3.0\}\).
+  \textbf{Data-generating mechanism.} A longitudinal model in which
+  the treatment effect accrues as
+  \(g(t, \kappa) = (t / t_{\max})^\kappa\). We vary \(\kappa\)
+  across \(\{0.3, 0.5, 0.7, 1.0, 1.5, 2.0, 3.0\}\).
 \item
-  \textbf{Estimand.} The total treatment effect at month 18,
-  \(\delta = -0.45\), which is invariant to \(\kappa\) by construction.
+  \textbf{Estimands.} (a) Final-visit estimand: the treatment
+  effect at month 18, \(\delta = -0.45\). By construction it
+  does not depend on \(\kappa\). (b) Slope estimand: the
+  between-arm difference in the least-squares rate of change
+  of the true mean trajectory over months 3 to 18. We scale
+  it to 18 months. It equals \(\delta\) only when \(\kappa = 1\).
+  Results, ``Bias'', gives its value at each \(\kappa\).
 \item
   \textbf{Methods.} (i) Unconstrained random-slopes model via
-  \texttt{nlme::lme}, which assumes a linear-in-time treatment
-  effect and retains a treatment main effect; (ii) constrained
-  random-slopes model via \texttt{nlme::lme}, omitting the
-  treatment main effect; (iii) categorical-time MMRM via the
+  \texttt{nlme::lme}. It assumes a linear-in-time treatment
+  effect and retains a treatment main effect. (ii)
+  Common-intercept random-slopes model via
+  \texttt{nlme::lme}, without the treatment main effect.
+
+  (iii) Categorical-time MMRM via the
   \texttt{mmrm} package with unstructured covariance.
 \item
-  \textbf{Performance measures.} Convergence rate, bias, empirical SE,
-  mean model-based SE, power at \(\alpha = 0.05\), and coverage of 95\%
-  CIs, each reported with its Monte Carlo SE per Morris Table 6; a
-  separate null-scenario (\(\delta = 0\)) simulation additionally
-  reports empirical type I error for all three models.
+  \textbf{Performance measures.} Convergence rate, bias, empirical
+  SE, mean model-based SE, power at \(\alpha = 0.05\), and
+  coverage of 95\% CIs. Each comes with its Monte Carlo SE per
+  Morris Table 6. Bias, coverage, and power use the
+  final-visit estimand unless stated otherwise. For the
+  random-slopes models we also report bias against the slope
+  estimand. A separate null-scenario (\(\delta = 0\))
+  simulation also reports empirical type I error for all
+  three models.
 \end{itemize}
 
 \subsection{Data-generating model}\label{data-generating-model}
 
 We generate data for \(N = 200\) participants per arm (total
-\(N = 400\)) observed at months \(t \in \{0, 3, 6, 9, 12,
-15, 18\}\). The outcome for participant \(i\) at visit \(j\) is:
+\(N = 400\)). Each participant is observed at months
+\(t \in \{0, 3, 6, 9, 12, 15, 18\}\). In symbols, the outcome
+for participant \(i\) at visit \(j\) is
 
-\[
-Y_{ij} = \beta_0 + b_{0i} + (\beta_1 + b_{1i}) t_j^* +
+\[Y_{ij} = \beta_0 + b_{0i} + (\beta_1 + b_{1i}) t_j^* +
 \delta \cdot g(t_j, \kappa) \cdot \text{trt}_i +
-\varepsilon_{ij}
-\]
+\varepsilon_{ij}\]
 
-where \(t_j^* = t_j / 12\) is time in years, \(\text{trt}_i\)
-is a binary treatment indicator, and:
+where \(t_j^* = t_j / 12\) is time in years and
+\(\text{trt}_i\) is a binary treatment indicator. The shape
+function is
 
-\[
-g(t_j, \kappa) = \left(\frac{t_j}{t_{\max}}\right)^\kappa
-\]
+\[g(t_j, \kappa) = \left(\frac{t_j}{t_{\max}}\right)^\kappa\]
 
 The random effects \((b_{0i}, b_{1i})\) follow a bivariate
-normal distribution with standard deviations \(\sigma_{b_0}
-= 1.0\) and \(\sigma_{b_1} = 0.6\) (in CDR-SB points per
-year) and correlation \(\rho = 0.3\). The within-subject
-errors \(\varepsilon_{ij}\) have an AR(1) structure with
-marginal variance \(\sigma^2 = 1.44\) and autocorrelation
-\(\phi = 0.4\).
+normal distribution. Their standard deviations are
+\(\sigma_{b_0} = 1.0\) and \(\sigma_{b_1} = 0.6\) (in CDR-SB
+points per year), and their correlation is \(\rho = 0.3\). The
+within-subject errors \(\varepsilon_{ij}\) have an AR(1)
+structure. The marginal variance is \(\sigma^2 = 1.44\) and the
+autocorrelation is \(\phi = 0.4\).
 
 \subsection{Parameter values}\label{parameter-values}
 
-The fixed-effect parameters are calibrated to approximate
-the placebo arm of CLARITY-AD:
+We chose round values for the fixed-effect parameters:
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}lll@{}}
@@ -480,152 +501,196 @@ Parameter & Value & Interpretation \\
 \end{longtable}
 }
 
-The \(\kappa\) parameter takes values in \(\{0.3, 0.5, 0.7,
-1.0, 1.5, 2.0, 3.0\}\), spanning strongly convex
-(early-onset) to strongly concave (delayed-onset) treatment
-effect trajectories.
+The value \(\beta_1 = 1.5\) points per year gives 2.25 points
+of placebo decline over 18 months. That is faster than the
+CLARITY-AD placebo arm, which declined 1.66 points over 18
+months\textsuperscript{\citeproc{ref-vandyck2023lecanemab}{5}}. These values are therefore
+not a calibration to that trial. None of the three
+treatment contrasts depends on \(\beta_0\) or \(\beta_1\),
+since both are common to the two arms. Power depends instead
+on \(\delta\) relative to the variance components. We did not
+calibrate that ratio to any trial. The \(\kappa\) parameter
+takes values in \(\{0.3, 0.5, 0.7, 1.0, 1.5, 2.0, 3.0\}\). The
+range runs from strongly early-onset to strongly
+delayed-onset treatment effect trajectories.
 
 \subsection{Analysis models}\label{analysis-models}
 
-Both models are fit to post-baseline observations only
-(months 3 through 18); neither model adjusts for baseline
-CDR-SB, which departs from the near-universal practice of
-baseline-adjusted change-from-baseline MMRM\textsuperscript{\citeproc{ref-mallinckrodt2008recommendations}{8}}. We disclose this as a
-design choice made to keep the two models on comparable
-footing (a categorical model with visit 3 as the reference
-level already absorbs baseline-like information from the
-first post-randomization visit); it is not evaluated as a
-sensitivity condition here and is noted as a limitation
-below.
+All three models are fit to post-baseline observations only
+(months 3 through 18). None of them adjusts for baseline
+CDR-SB, although the data-generating model produces it. This
+departs from the near-universal practice of
+baseline-adjusted change-from-baseline MMRM\textsuperscript{\citeproc{ref-mallinckrodt2008recommendations}{8}}. It also differs from
+constrained longitudinal data analysis (cLDA), which keeps
+the baseline measurement in the response vector\textsuperscript{\citeproc{ref-liang2000sankhya}{18},\citeproc{ref-lu2010efficiency}{19}}. We made this choice
+to keep the three models on the same footing. It is not a
+neutral choice, however. Baseline carries a large share of
+the between-subject variance in this design
+(\(\sigma_{b_0} = 1.0\), against a residual variance of 1.44).
+We therefore expect all three models to lose precision. We
+also expect the loss to differ between models. The slope
+models in particular lose the observation at \(t = 0\). That
+observation would lengthen the time span and anchor the
+arms' common starting point. We did not evaluate this
+choice. The power ranking reported here may change under a
+baseline-adjusted MMRM or a cLDA analysis. We return to it
+as a limitation below.
 
 \textbf{Random-slopes model (unconstrained).} We fit a linear
-mixed-effects model (via \texttt{nlme::lme}) with fixed effects for
+mixed-effects model via \texttt{nlme::lme}. The fixed effects are
 treatment, time (continuous, in years), and their
-interaction, plus random intercepts and random slopes for
-time. Because the fixed-effect specification includes a
-treatment main effect while the model is fit to post-baseline
-data only (excluding \(t = 0\), where the true treatment effect
-is 0 by randomization), the main effect is not anchored to an
-observed baseline difference. The treatment effect at 18
-months is extracted as \(\hat{\beta}_{\text{trt} \times
-\text{time}} \times 1.5\) only, discarding the fitted main
-effect; this is an incomplete model-implied contrast rather
-than the full linear combination
-\(\hat{\beta}_{\text{trt}} + \hat{\beta}_{\text{trt} \times
-\text{time}} \times 1.5\). As shown in the Results and
-discussed further below, this estimator choice, not
+interaction. The model also has random intercepts and random
+slopes for time. The fixed-effect specification includes a
+treatment main effect. However, the model is fit to
+post-baseline data only. That is, it excludes \(t = 0\), where
+the true treatment effect is 0 by randomization. The main
+effect is then the extrapolated difference between the arms'
+fitted lines at \(t = 0\). It can be estimated from
+post-baseline data. However, its true value is zero under
+randomization, so it is redundant. It is also highly
+collinear with the interaction, which costs efficiency. We
+take the treatment effect
+at 18 months as
+\(\hat{\beta}_{\text{trt} \times \text{time}} \times 1.5\)
+only, and we discard the fitted main effect. This is an
+incomplete model-implied contrast. The full linear
+combination would be \(\hat{\beta}_{\text{trt}} +
+\hat{\beta}_{\text{trt} \times \text{time}} \times 1.5\).
+The Results show that this estimator choice, rather than
 nonlinearity per se, is a plausible driver of the model's
-power deficit at \(\kappa = 1\).
+power deficit at \(\kappa = 1\). The Discussion argues this
+further.
 
-\textbf{Random-slopes model (constrained).} As a remediation, we
-also implement a constrained variant that omits the treatment
-main effect entirely (\texttt{y\ \textasciitilde{}\ time\ +\ trt:time}, random intercept
-and slope by subject), imposing equality of the two arms at
-baseline as in constrained longitudinal data analysis (cLDA)\textsuperscript{\citeproc{ref-liang2000sankhya}{15},\citeproc{ref-liu2015slopes}{16}}. This is standard practice
-for slope estimands in the trials literature and removes the
-unidentified main effect implicated above. We report the
-full-scale evaluation of this estimator (\(n_{\mathrm{rep}} =
-1000\) per \(\kappa\), all seven \(\kappa\) values) in Results,
-``Estimator definition check'', and Table 1.
+\textbf{Common-intercept random-slopes model.} We also fit a
+variant with no treatment main effect (\texttt{y\ \textasciitilde{}\ time\ +\ trt:time},
+random intercept and slope by subject). The two arms' fitted
+lines then meet at the unobserved \(t = 0\). This is a valid
+model under randomization. It is not cLDA, however. cLDA
+keeps the baseline measurement in the response vector and
+constrains the arms to a common baseline mean\textsuperscript{\citeproc{ref-liang2000sankhya}{18},\citeproc{ref-lu2010efficiency}{19}}. Our model sees no
+baseline data. Dropping the main effect removes the
+redundant parameter discussed above.\textsuperscript{\citeproc{ref-liu2015slopes}{20}} discuss
+slope models with random intercepts and slopes for clinical
+trial data more generally. We report this estimator
+(\(n_{\mathrm{rep}} = 1000\) per \(\kappa\), all seven \(\kappa\)
+values) in Results, ``Estimator definition check'', and Table
+1.
 
 \textbf{Categorical-time MMRM.} We fit the standard marginal MMRM
-used in clinical trials (via \texttt{mmrm::mmrm}) with fixed effects
-for treatment, visit (categorical), and their interaction, and
-a fully unstructured covariance matrix (heterogeneous
-variances and unstructured correlations across visits). This
-is the model recommended by\textsuperscript{\citeproc{ref-mallinckrodt2008recommendations}{8}}, in the general treatment of
-longitudinal data analysis by\textsuperscript{\citeproc{ref-liang1986longitudinal}{17}} and\textsuperscript{\citeproc{ref-fitzmaurice2011applied}{18}}, and implemented in the \texttt{mmrm} R
-package\textsuperscript{\citeproc{ref-sabanesbove2024mmrm}{19}}. The treatment effect
-at month 18 is estimated as the linear combination of the
-main treatment effect and the treatment-by-month-18
-interaction; its standard error and \(p\)-value are obtained
-from a Satterthwaite-adjusted one-degree-of-freedom contrast
-(\texttt{mmrm::df\_1d}), not the delta method.
+used in clinical trials via \texttt{mmrm::mmrm}. The fixed effects
+are treatment, visit (categorical), and their interaction.
+The covariance matrix is fully unstructured, with
+heterogeneous variances and unstructured correlations across
+visits.\textsuperscript{\citeproc{ref-mallinckrodt2008recommendations}{8}} recommend this
+model.\textsuperscript{\citeproc{ref-liang1986longitudinal}{21}} and\textsuperscript{\citeproc{ref-fitzmaurice2011applied}{22}}
+treat it more generally in the longitudinal data analysis
+literature. The \texttt{mmrm} R package implements it\textsuperscript{\citeproc{ref-sabanesbove2024mmrm}{23}}. We estimate the treatment effect at
+month 18 as the sum of the main treatment effect and the
+treatment-by-month-18 interaction. Its standard error and
+\(p\)-value come from a Satterthwaite-adjusted
+one-degree-of-freedom contrast (\texttt{mmrm::df\_1d}). We do not use
+the delta method.
 
 \subsection{Simulation procedure}\label{simulation-procedure}
 
 For each value of \(\kappa\), we generate 1000 replicate
-trials, fit all three models (unconstrained random-slopes,
-constrained random-slopes, categorical-time MMRM) to each, and
-record the point estimate, standard error, and \(p\)-value for the
-18-month treatment contrast. Summary metrics are computed across
-replicates. For power MCSE \(\leq 1.1\) pp at \(p = 0.5\),
-\(n_{\mathrm{rep}} \geq 2{,}066\); \(n_{\mathrm{rep}} = 1000\) gives
-power MCSE \(\approx 1.58\) pp, adequate for initial iteration but
-should be raised for publication. \(N = 200\) per arm is a
-working design point rather than a value calibrated to a
-target power for this specific comparison; power calculations
-for AD trials more generally are discussed by\textsuperscript{\citeproc{ref-ard2011}{20}}.
-CLARITY-AD itself randomized approximately 900 participants
-per arm\textsuperscript{\citeproc{ref-vandyck2023lecanemab}{5}}, so the power estimates below
-should not be read as representative of that trial's operating
-characteristics (see Limitations).
+trials. We fit all three models to each trial: unconstrained
+random-slopes, common-intercept random-slopes, and
+categorical-time MMRM. For each fit we record the point
+estimate, standard error, and \(p\)-value for the 18-month
+treatment contrast. We then compute summary metrics across
+replicates. A power MCSE \(\leq 1.1\) pp at \(p = 0.5\) requires
+\(n_{\mathrm{rep}} \geq 2{,}066\). With \(n_{\mathrm{rep}} =
+1000\) the power MCSE is at most 1.58 pp.~Differences in
+power between models are judged from paired tests on the
+same replicates. These are more sensitive than a comparison
+of the two marginal MCSEs. We treat \(N = 200\) per arm as a working design
+point. It is not calibrated to a target power for this
+specific comparison.\textsuperscript{\citeproc{ref-ard2011}{24}} discuss power calculations for
+AD trials more generally. CLARITY-AD itself randomized about
+900 participants per arm\textsuperscript{\citeproc{ref-vandyck2023lecanemab}{5}}. As a
+result, the power estimates below should not be read as
+representative of that trial's operating characteristics
+(see Limitations).
 
-\texttt{sim\_raw}, \texttt{sim\_summary}, and (if available) \texttt{sim\_null\_summary}
-were loaded from the cached simulation output at the top of this
-document (chunk \texttt{load-sim-08}), before the Abstract, so that
-dynamic figures are available throughout the manuscript; see the
-Reproducibility statement for the exact regeneration commands and
-RNG settings.
+We loaded \texttt{sim\_raw}, \texttt{sim\_summary}, and (if available)
+\texttt{sim\_null\_summary} from the cached simulation output. This
+happens at the top of this document (chunk \texttt{load-sim-08}),
+before the Abstract. In this way the dynamic figures are
+available throughout the manuscript. The Reproducibility
+statement gives the exact regeneration commands and RNG
+settings.
 
 \section{Results}\label{results}
 
 \subsection{Headline findings}\label{headline-findings}
 
-We observe that under linear treatment accrual (\(\kappa = 1\)),
-both the random-slopes model and the categorical-time MMRM
-recover the true effect with negligible bias
-(0.007 and
-0.007 respectively,
-MCSE 0.007 and
-0.006). Away from
-linearity, however, the random-slopes model's bias grows
-sharply and its power and coverage are worse than the
-categorical-time MMRM's at every \(\kappa\) examined, including
-\(\kappa = 1\): at \(\kappa = 1\) the random-slopes model's power
-is 0.515 versus
-0.619 for the
-categorical-time MMRM, and its empirical SE
-(0.223) exceeds the
-categorical-time MMRM's
-(0.203). This contradicts
-the usual expectation that a correctly specified, more
-parsimonious mean structure is more efficient, and is
-addressed directly in the ``Estimator definition check''
-subsection below and in the Discussion. Across all
-7 values of \(\kappa \in
-\{0.3, 0.5, 0.7, 1, 1.5, 2, 3\}\), the random-slopes
-estimator's largest absolute bias was
+Under linear treatment accrual (\(\kappa = 1\)) all three
+models recover the true effect. Their bias is negligible:
+0.007 for the unconstrained
+random-slopes model, 0.005 for the
+common-intercept model, and 0.007 for
+the categorical-time MMRM. The MCSEs are at most
+0.007.
+Away from linearity the two estimands part ways. The slope
+estimand differs from \(\delta = -0.45\) by as much as
+0.231 points, at
+\(\kappa = 0.3\) (Table 3). The
+unconstrained random-slopes model tracks the slope estimand
+at every \(\kappa\). Its largest absolute bias against that
+target is 0.011
+(MCSE 0.007). Its bias
+against the final-visit estimand is therefore almost all
+estimand gap. That bias reaches
 0.225 at
-\(\kappa = 0.3\), while the
-categorical-time MMRM never exceeded
-0.013.
-Coverage of the random-slopes confidence interval ranged
-from 0.827 to
-0.948; the
-categorical-time MMRM maintained coverage in
-{[}0.941,
-0.961{]} across the same
-range. Power for the random-slopes model ranged from
-0.163 to
-0.675, and for the
-categorical-time MMRM from
-0.618 to
-0.651; the categorical-time
-model's power is higher, or effectively tied, at every
-\(\kappa\). Full Morris Table 6 MCSEs and convergence rates are
-reported in Table 1.
+\(\kappa = 0.3\). The categorical-time
+MMRM never exceeded 0.013 in
+absolute bias against \(\delta\).
+
+Power does not follow a single ranking. The unconstrained
+model has less power than the categorical-time MMRM at
+\(\kappa =\) 0.3, 0.5, 0.7, and 1. At \(\kappa = 1\) its
+power is 0.515, against
+0.619. Its empirical SE
+(0.223) also exceeds the
+categorical-time MMRM's (0.203).
+We take this up in the ``Estimator definition check''
+subsection below and in the Discussion. On the other hand,
+the unconstrained model has similar or higher power at
+\(\kappa =\) 1.5, 2, and 3. There the slope estimand
+is larger in magnitude than \(\delta\). That is, the
+unconstrained model tests a larger effect than the
+categorical-time MMRM does. The higher power comes from the
+estimand, not from efficiency. The common-intercept model
+has more power than the categorical-time MMRM at
+\(\kappa =\) 0.7, 1, 1.5, and 2 (paired McNemar
+\(p \leq 0.002\)). However, its
+type I error may be above the nominal level (Table 4).
+
+Coverage of the 95\% interval against \(\delta\) ranged from
+0.827 to 0.948
+for the unconstrained model. The categorical-time MMRM kept
+coverage in {[}0.941,
+0.961{]}. Power ranged from
+0.163 to 0.675
+for the unconstrained model. It ranged from
+0.595 to
+0.716 for the common-intercept
+model, and from 0.618 to
+0.651 for the categorical-time MMRM.
+Table 2 reports the full Morris Table 6 MCSEs and the
+convergence rates.
 
 \subsection{Treatment effect shape}\label{treatment-effect-shape}
 
-Figure 1 illustrates the treatment effect trajectories
-\(g(t, \kappa)\) for the seven values of \(\kappa\) used in the
+Figure 1 shows the treatment effect trajectories \(g(t,
+\kappa)\) for the seven values of \(\kappa\) used in the
 simulation. When \(\kappa = 1\), the treatment effect accrues
-linearly. When \(\kappa < 1\) (e.g., \(\kappa = 0.3\)), most
-of the effect is realized early, with diminishing marginal
-benefit at later visits. When \(\kappa > 1\) (e.g., \(\kappa
-= 3.0\)), the effect is concentrated in the later months,
-mimicking a delayed pharmacodynamic onset.
+linearly. When \(\kappa < 1\) (e.g., \(\kappa = 0.3\)), most of
+the effect arrives early. The added benefit then shrinks at
+later visits. When \(\kappa > 1\) (e.g., \(\kappa = 3.0\)), the
+effect is concentrated in the later months. This mimics a
+delayed pharmacodynamic onset.
 
 \begin{figure}
 \centering
@@ -642,13 +707,13 @@ seven values of \(\kappa\).
 
 \begin{table}
 \centering
-\caption{\label{tab:tab-summary}Simulation results: bias, empirical SE, mean model-based SE, power, and 95\% CI coverage for the unconstrained random-slopes model, the constrained random-slopes model, and the categorical-time MMRM across shape parameter values ($n_{\mathrm{rep}} = 1000$ per $\kappa$). True treatment effect = $-0.45$.}
+\caption{\label{tab:tab-summary}Simulation results: bias, empirical SE, mean model-based SE, power, and 95\% CI coverage for the unconstrained random-slopes model, the common-intercept random-slopes model, and the categorical-time MMRM across shape parameter values ($n_{\mathrm{rep}} = 1000$ per $\kappa$). Bias and coverage are computed against the final-visit estimand, $\delta = -0.45$.}
 \centering
 \resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{
 \fontsize{7}{9}\selectfont
 \begin{tabular}[t]{rrrrrrrrrrrrrrrr}
 \toprule
-\multicolumn{1}{c}{ } & \multicolumn{5}{c}{Random-Slopes (Unconstrained)} & \multicolumn{5}{c}{Random-Slopes (Constrained)} & \multicolumn{5}{c}{Categorical-Time MMRM} \\
+\multicolumn{1}{c}{ } & \multicolumn{5}{c}{Random-Slopes (Unconstrained)} & \multicolumn{5}{c}{Common-Intercept Slopes} & \multicolumn{5}{c}{Categorical-Time MMRM} \\
 \cmidrule(l{3pt}r{3pt}){2-6} \cmidrule(l{3pt}r{3pt}){7-11} \cmidrule(l{3pt}r{3pt}){12-16}
 $\kappa$ & Bias & Emp SE & Mod SE & Power & Cov & Bias & Emp SE & Mod SE & Power & Cov & Bias & Emp SE & Mod SE & Power & Cov\\
 \midrule
@@ -664,12 +729,12 @@ $\kappa$ & Bias & Emp SE & Mod SE & Power & Cov & Bias & Emp SE & Mod SE & Power
 \end{tabular}}
 \end{table}
 
-Table 2 reports the convergence rate for each model and the
-Monte Carlo standard errors (MCSEs) for bias and power, per
-Morris, White, and Crowther\textsuperscript{\citeproc{ref-morris2019using}{14}} Table 6; MCSEs
-for the model-based SE and coverage are reported in
-\texttt{analysis/data/derived\_data/sim\_08.rds} but omitted from the
-printed table for space.
+Table 2 reports the convergence rate for each model. It also
+gives the Monte Carlo standard errors (MCSEs) for bias and
+power, per Morris, White, and Crowther\textsuperscript{\citeproc{ref-morris2019using}{17}}
+Table 6. The file \texttt{analysis/data/derived\_data/sim\_08.rds}
+holds the MCSEs for the model-based SE and coverage. We omit
+them from the printed table for space.
 
 \FloatBarrier
 
@@ -681,7 +746,7 @@ printed table for space.
 \fontsize{8}{10}\selectfont
 \begin{tabular}[t]{rrrrrrrrrr}
 \toprule
-\multicolumn{1}{c}{ } & \multicolumn{3}{c}{Random-Slopes (Unconstrained)} & \multicolumn{3}{c}{Random-Slopes (Constrained)} & \multicolumn{3}{c}{Categorical-Time MMRM} \\
+\multicolumn{1}{c}{ } & \multicolumn{3}{c}{Random-Slopes (Unconstrained)} & \multicolumn{3}{c}{Common-Intercept Slopes} & \multicolumn{3}{c}{Categorical-Time MMRM} \\
 \cmidrule(l{3pt}r{3pt}){2-4} \cmidrule(l{3pt}r{3pt}){5-7} \cmidrule(l{3pt}r{3pt}){8-10}
 $\kappa$ & Conv. & MCSE(bias) & MCSE(power) & Conv. & MCSE(bias) & MCSE(power) & Conv. & MCSE(bias) & MCSE(power)\\
 \midrule
@@ -699,110 +764,221 @@ $\kappa$ & Conv. & MCSE(bias) & MCSE(power) & Conv. & MCSE(bias) & MCSE(power) &
 
 \subsection{Bias}\label{bias}
 
-Figure 2 displays the bias of each model as a function of
-\(\kappa\). We see that the categorical-time MMRM remains
-approximately unbiased across all conditions. The random-
-slopes model shows bias that increases with departure from
-linearity, and the direction of the bias is asymmetric: for
-early-onset patterns (\(\kappa < 1\)) the linear fit
-underestimates the magnitude of the 18-month effect (bias is
-positive against a true \(\delta = -0.45\), i.e.~the estimate is
-attenuated toward zero), whereas for delayed-onset patterns
-(\(\kappa > 1\)) the linear fit overestimates the magnitude of
-the effect (bias is negative). A plausible (not separately verified) explanation is that a
-linear-in-time model is fit to the average slope over the
-whole post-baseline window rather than to the true, curved
-trajectory: an early-onset curve rises quickly and then
-flattens, so a best-fitting line understates the eventual
-effect, while a delayed-onset curve does the reverse. We did
-not run a separate simulation to isolate this mechanism from
-the estimator-definition issue discussed next.
+Figure 2 shows the bias of each model against the
+final-visit estimand, as a function of \(\kappa\). We see that
+the categorical-time MMRM remains approximately unbiased
+across all conditions. The unconstrained random-slopes model
+shows bias that grows with departure from linearity, and the
+direction is asymmetric. For early-onset patterns
+(\(\kappa < 1\)) the estimate is pulled toward zero. For
+delayed-onset patterns (\(\kappa > 1\)) it overstates the size
+of the effect.
+
+But is this bias a flaw of the estimator, or a difference in
+what it estimates? A linear-in-time model estimates the
+least-squares slope of the true mean trajectory over the
+post-baseline window. It does not follow the curve. An
+early-onset curve rises quickly and then flattens, so the
+best-fitting line understates the eventual effect. A
+delayed-onset curve does the reverse. Table 3 gives the true
+value of the slope estimand at each \(\kappa\) (Methods,
+``ADEMP structure''). Against that target, the unconstrained
+model's bias is
+within two MCSEs of zero at every \(\kappa\).
+For balanced, complete data this is expected. The model's
+mean structure contains each subject's random-effects
+design, so its fixed-effect estimate equals the per-arm
+ordinary least-squares slope. In other words, the
+unconstrained model's bias against \(\delta\) is the gap
+between two estimands. It is not estimator bias.
+
+The common-intercept model behaves differently. Its bias
+against \(\delta\) is at most
+0.049 (at
+\(\kappa = 0.3\)), and it is not monotone in
+\(\kappa\). Against the slope estimand its bias ranges from
+-0.182 to
+0.107. The constraint that the arms'
+lines meet at \(t = 0\) is false for a linear approximation to
+a curved effect. As a result, this model targets neither
+estimand exactly. Its own large-sample target depends on the
+working covariance. We have not derived it.
 
 \FloatBarrier
 
 \begin{figure}
 \centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={\label{fig:fig-bias}Bias in the estimated 18-month treatment effect as a function of the shape parameter. Both random-slopes variants show increasing bias as the trajectory departs from linearity, while the categorical-time model remains approximately unbiased.}]{report_files/report_files/figure-latex/fig-bias-1.pdf}}
-\caption{\label{fig:fig-bias}Bias in the estimated 18-month treatment effect as a function of the shape parameter. Both random-slopes variants show increasing bias as the trajectory departs from linearity, while the categorical-time model remains approximately unbiased.}
+\pandocbounded{\includegraphics[keepaspectratio,alt={\label{fig:fig-bias}Bias in the estimated 18-month treatment effect, against the final-visit estimand, as a function of the shape parameter. The unconstrained random-slopes model's bias grows away from linearity and is almost all estimand gap (Table 3). The common-intercept model's bias is smaller and not monotone. The categorical-time model remains approximately unbiased.}]{report_files/report_files/figure-latex/fig-bias-1.pdf}}
+\caption{\label{fig:fig-bias}Bias in the estimated 18-month treatment effect, against the final-visit estimand, as a function of the shape parameter. The unconstrained random-slopes model's bias grows away from linearity and is almost all estimand gap (Table 3). The common-intercept model's bias is smaller and not monotone. The categorical-time model remains approximately unbiased.}
 \end{figure}
+
+\FloatBarrier
+
+\begin{table}
+\centering
+\caption{\label{tab:tab-estimand}True value of the slope estimand (least-squares rate-of-change difference over months 3 to 18, scaled to 18 months), its gap from the final-visit estimand $\delta = -0.45$, and the bias of the two random-slopes models against each estimand ($n_{\mathrm{rep}} = 1000$ per $\kappa$).}
+\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{
+\fontsize{8}{10}\selectfont
+\begin{tabular}[t]{rrrrrrr}
+\toprule
+\multicolumn{3}{c}{ } & \multicolumn{2}{c}{Unconstrained} & \multicolumn{2}{c}{Common-Intercept} \\
+\cmidrule(l{3pt}r{3pt}){4-5} \cmidrule(l{3pt}r{3pt}){6-7}
+$\kappa$ & Slope estimand & Gap & Bias (slope) & MCSE & Bias (slope) & Bias ($\delta$)\\
+\midrule
+\cellcolor{gray!10}{0.3} & \cellcolor{gray!10}{-0.219} & \cellcolor{gray!10}{0.231} & \cellcolor{gray!10}{-0.006} & \cellcolor{gray!10}{0.007} & \cellcolor{gray!10}{-0.182} & \cellcolor{gray!10}{0.049}\\
+0.5 & -0.314 & 0.136 & 0.005 & 0.007 & -0.106 & 0.030\\
+\cellcolor{gray!10}{0.7} & \cellcolor{gray!10}{-0.383} & \cellcolor{gray!10}{0.067} & \cellcolor{gray!10}{-0.011} & \cellcolor{gray!10}{0.007} & \cellcolor{gray!10}{-0.066} & \cellcolor{gray!10}{0.001}\\
+1.0 & -0.450 & 0.000 & 0.007 & 0.007 & 0.005 & 0.005\\
+\cellcolor{gray!10}{1.5} & \cellcolor{gray!10}{-0.506} & \cellcolor{gray!10}{-0.056} & \cellcolor{gray!10}{-0.005} & \cellcolor{gray!10}{0.007} & \cellcolor{gray!10}{0.053} & \cellcolor{gray!10}{-0.003}\\
+\addlinespace
+2.0 & -0.525 & -0.075 & 0.001 & 0.007 & 0.086 & 0.011\\
+\cellcolor{gray!10}{3.0} & \cellcolor{gray!10}{-0.522} & \cellcolor{gray!10}{-0.072} & \cellcolor{gray!10}{-0.004} & \cellcolor{gray!10}{0.007} & \cellcolor{gray!10}{0.107} & \cellcolor{gray!10}{0.035}\\
+\bottomrule
+\end{tabular}}
+\end{table}
 
 \subsection{Power comparison}\label{power-comparison}
 
 Figure 3 compares the power of all three models. The
-categorical-time MMRM has higher power than the unconstrained
-random-slopes model at every \(\kappa\) examined, including
-\(\kappa = 1\) (exact linearity), where a correctly specified
-parametric model would conventionally be expected to be the
-more efficient choice. This is the opposite of the qualitative
-pattern the unconstrained model's relative simplicity would
-suggest, and the ``Estimator definition check'' subsection below
-shows that the way the 18-month contrast is extracted from the
-random-slopes model, not linearity itself, is a plausible
-driver of this deficit at \(\kappa = 1\); the constrained
-random-slopes model's power, also shown in Figure 3, is
-reported and discussed there. Away from linearity the
-random-slopes model's power changes further, reflecting the
-combination of this estimator issue with genuine bias from
-model misspecification.
+categorical-time MMRM has more power than the unconstrained
+random-slopes model at \(\kappa =\) 0.3, 0.5, 0.7, and 1.
+This includes \(\kappa = 1\) (exact linearity). There, a
+correctly specified parametric model would usually be
+expected to be the more efficient choice. The ``Estimator
+definition check'' subsection below takes up this deficit. It
+shows that a plausible driver is the way the 18-month
+contrast is extracted from the random-slopes model, rather
+than linearity itself. At \(\kappa =\) 1.5, 2, and 3
+the unconstrained model has more power than the
+categorical-time MMRM. The paired McNemar \(p\)-values for
+these differences range from
+0.017 to
+0.469. Not all of these differences exceed Monte Carlo error. As
+noted under ``Bias'',
+the slope estimand is larger in magnitude than \(\delta\) at
+these values. The gain therefore reflects a larger target,
+not greater efficiency. The common-intercept model's power
+also appears in Figure 3. We discuss it in the next
+subsection.
 
 \subsection{Estimator definition check}\label{estimator-definition-check}
 
-The random-slopes model reported above extracts the 18-month
-contrast as \(\hat{\beta}_{\text{trt} \times \text{time}}
-\times 1.5\) from a model that also includes, but discards, a
-treatment main effect that is not anchored to an observed
-baseline difference (Methods, ``Analysis models''). To test
-whether this estimator choice, rather than linearity, explains
-the power deficit at \(\kappa = 1\), we ran the full-scale design
-(\(n_{\mathrm{rep}} = 1000\) per \(\kappa\), all seven \(\kappa\)
-values) comparing the unconstrained estimator above against the
-constrained estimator described in Methods (no treatment main
-effect, \texttt{y\ \textasciitilde{}\ time\ +\ trt:time}); results appear as the middle
-block of Table 1 and Table 2. At \(\kappa = 1\) (exact linearity),
-the constrained model's power was
-0.678, compared with
-0.515 for the unconstrained
-model and 0.619 for the
-categorical-time MMRM
-(matching or exceeding
-the categorical-time model's power, a change of
-+0.163 power points relative to
-the unconstrained estimator). Its empirical SE at \(\kappa = 1\) was
-0.188, versus
-0.223 for the unconstrained
-model and 0.203 for the
-categorical-time MMRM. Away from linearity, at the most convex
-condition examined
-(\(\kappa = 0.3\)), the constrained
-estimator's bias was 0.049
-against the unconstrained model's
-0.225 (true
-\(\delta = -0.45\)); the constrained estimator
-reduced the magnitude of, without reversing the sign of, the unconstrained model's bias in this
-condition. Both random-slopes variants converged at rates
-reported in Table 2. These full-scale results supersede the
-small-scale, \(n_{\mathrm{rep}} = 20\) preliminary check reported in
-an earlier revision of this manuscript.
+The unconstrained model extracts the 18-month contrast as
+\(\hat{\beta}_{\text{trt} \times \text{time}} \times 1.5\).
+The model also includes a treatment main effect, which the
+contrast discards. That main effect is redundant under
+randomization (Methods, ``Analysis models''). We wanted to test
+whether this estimator choice, rather than linearity,
+explains the power deficit at \(\kappa = 1\). To do so we
+compared the unconstrained estimator with the
+common-intercept estimator described in Methods (no
+treatment main effect, \texttt{y\ \textasciitilde{}\ time\ +\ trt:time}). We used the
+full design (\(n_{\mathrm{rep}} = 1000\) per \(\kappa\), all
+seven \(\kappa\) values). The results appear as the middle
+block of Table 1 and Table 2. At \(\kappa = 1\) (exact
+linearity), the common-intercept model's power was
+0.678. The unconstrained model
+had 0.515 and the
+categorical-time MMRM had 0.619.
+The common-intercept model's power is therefore
+at or above
+the categorical-time model's power. Relative to the
+unconstrained estimator, the change is
++0.163 power points. The
+common-intercept model's empirical SE at \(\kappa = 1\) was
+0.188. The unconstrained model
+had 0.223 and the
+categorical-time MMRM had 0.203.
+
+Part of this power gain is not real, however. At
+\(\kappa = 1\) the common-intercept model's mean model-based SE
+(0.182) is below its empirical
+SE (0.188). Its type I error
+in the first null run was also above the nominal level
+(Table 4). We therefore
+computed size-adjusted power. For each model the critical
+value is the 95th percentile of \(|\hat{\theta} /
+\widehat{\mathrm{SE}}|\) over the null replicates. These
+values are 2.05 (unconstrained),
+2.08 (common-intercept), and
+2.00 (categorical-time MMRM).
+They come from only 1000 replicates, so they carry
+Monte Carlo error of their own. At \(\kappa = 1\) the
+size-adjusted power is 0.636
+for the common-intercept model and
+0.608 for the categorical-time
+MMRM. The unconstrained model has
+0.487. After size adjustment
+the common-intercept model has more power than the
+categorical-time MMRM at \(\kappa =\) 0.7, 1, 1.5, and 2,
+in point estimate.
+
+Away from linearity, we looked at the condition with the
+largest unconstrained bias against \(\delta\)
+(\(\kappa = 0.3\)). There the
+common-intercept estimator's bias was
+0.049, against the
+unconstrained model's 0.225
+(true \(\delta = -0.45\)). In this condition the
+common-intercept estimator reduced the magnitude of, without reversing the sign of, the
+unconstrained model's bias against \(\delta\). Table 3 shows
+that the comparison reverses against the slope estimand.
+Table 2 reports the convergence rates of both random-slopes
+variants.
 
 \subsection{Type I error under the null}\label{type-i-error-under-the-null}
 
-Power comparisons between models are difficult to interpret without
-also confirming that each model controls type I error at the nominal
-level (pub\_review whitepaper 2026-08-16, major issue 3). We
-simulated a null scenario (\(\delta = 0\); the shape parameter \(\kappa\)
-has no effect when \(\delta = 0\), so a single, nominal \(\kappa = 1\)
-condition suffices) with \(n_{\mathrm{rep}} = 1000\) replicates and
-otherwise identical design parameters to the main simulation, and
-recorded the empirical rejection rate at \(\alpha = 0.05\) for all
-three models -- the empirical type I error rate under this design.
-The unconstrained random-slopes model's empirical type I error was
-0.0590 (MCSE
-0.0075), the constrained
-random-slopes model's was 0.0700
-(MCSE 0.0081), and the
-categorical-time MMRM's was 0.0540
-(MCSE 0.0071), against a
-nominal level of 0.05.
+Power comparisons between models are hard to interpret on
+their own. Each model must also control type I error at the
+nominal level. We therefore simulated a null scenario
+(\(\delta = 0\)). The shape parameter \(\kappa\) has no effect
+when \(\delta = 0\). As a result, a single, nominal
+\(\kappa = 1\) condition suffices. We used
+\(n_{\mathrm{rep}} = 1000\) replicates and a separate
+seed. The other design parameters matched the main
+simulation. Table 4 gives the empirical rejection rate at
+\(\alpha = 0.05\) for all three models. The unconstrained
+random-slopes model rejected in 59 of
+1000 trials (rate
+0.059, MCSE
+0.007; exact
+binomial \(p = 0.191\)
+against 0.05). The categorical-time MMRM rejected in
+54 (rate
+0.054; \(p =
+0.561\)). The
+common-intercept model rejected in 70
+(rate 0.070; \(p =
+0.006\)). In this run
+the common-intercept test was liberal. Its mean model-based
+SE under the null (0.181) was
+below its empirical SE (0.191).
+
+One suspected cause is the working covariance. The \texttt{lme}
+fit assumes independent residuals around the random
+intercepts and slopes. The generating model has an AR(1)
+residual. To check this, we ran a second, independent null
+simulation (1000 replicates, separate seed).
+It refit the three models and added the common-intercept
+model with an AR(1) residual. In this run the default
+common-intercept model rejected in 54
+of 1000 trials. Its model-based SE
+(0.182) was not below its empirical
+SE (0.179). The AR(1) variant
+rejected in 52 of
+986 converged fits. The rest
+(14) failed to
+converge. The unconstrained model and the categorical-time
+MMRM rejected in 54 and
+45 trials. Pooled over both runs, the
+default common-intercept model rejected in 124 of
+2000 trials (rate 0.062; exact
+binomial \(p = 0.016\)). We conclude
+that its type I error is probably somewhat above 0.05. The
+size of the excess is uncertain, however. The second run
+gives no support to the AR(1) explanation, since the default
+model was not liberal there. The cause remains open.
 
 \begin{table}
 \centering
@@ -812,7 +988,7 @@ nominal level of 0.05.
 \fontsize{8}{10}\selectfont
 \begin{tabular}[t]{rrrrrrrrr}
 \toprule
-\multicolumn{3}{c}{Random-Slopes (Unconstrained)} & \multicolumn{3}{c}{Random-Slopes (Constrained)} & \multicolumn{3}{c}{Categorical-Time MMRM} \\
+\multicolumn{3}{c}{Random-Slopes (Unconstrained)} & \multicolumn{3}{c}{Common-Intercept Slopes} & \multicolumn{3}{c}{Categorical-Time MMRM} \\
 \cmidrule(l{3pt}r{3pt}){1-3} \cmidrule(l{3pt}r{3pt}){4-6} \cmidrule(l{3pt}r{3pt}){7-9}
 Conv. & Type I error & MCSE & Conv. & Type I error & MCSE & Conv. & Type I error & MCSE\\
 \midrule
@@ -833,206 +1009,225 @@ Conv. & Type I error & MCSE & Conv. & Type I error & MCSE & Conv. & Type I error
 
 \section{Discussion}\label{discussion}
 
-In this study, we quantify the bias, coverage, and power of
-three analysis models (unconstrained random-slopes, constrained
-random-slopes, and categorical-time MMRM) when the treatment
-effect in an AD trial departs from linearity, and find that the
-unconstrained random-slopes model performs worse than the
-categorical-time MMRM even under exact linearity (\(\kappa = 1\)):
-it has lower power
+In this study we measure the bias, coverage, and power of
+three analysis models when the treatment effect in an AD
+trial departs from linearity. The models are unconstrained
+random-slopes, common-intercept random-slopes, and
+categorical-time MMRM.
+
+Our first finding concerns estimands. When the effect is not
+linear, the slope estimand and the final-visit estimand
+differ. Here the gap reached
+0.231 points
+(Table 3). The unconstrained random-slopes model is
+approximately unbiased for the slope estimand at every
+\(\kappa\). Its apparent bias against \(\delta\) is therefore a
+difference in target. ICH E9(R1) asks trialists to settle
+this choice of target before the choice of estimator\textsuperscript{\citeproc{ref-ich2019e9r1}{11}}. The categorical-time model, by contrast,
+places no constraint on the shape of the mean trajectory. It
+remains approximately unbiased for \(\delta\) whatever the
+value of \(\kappa\). Its coverage is at or above
+0.941 across every condition examined.
+
+Second, the unconstrained model has less power than the
+categorical-time MMRM under exact linearity
 (0.515 vs.
-0.619), a larger empirical SE
-(0.223 vs.
-0.203), and, away from
-linearity, materially larger bias and lower coverage than the
-categorical-time model, which remains approximately unbiased
-with coverage at or above
-0.941 across every condition
-examined. This contradicts the general
-principle that a correctly specified, more parsimonious mean
-structure should be more efficient than a saturated one\textsuperscript{\citeproc{ref-mallinckrodt2008recommendations}{8}}, and it also contradicts a
-qualitative expectation from\textsuperscript{\citeproc{ref-chen2018simulation}{13}}'s comparison
-of the two model classes for ADAS-Cog.
+0.619). It also has a larger
+empirical SE (0.223 vs.
+0.203). This runs against the
+usual expectation that a correctly specified, more
+parsimonious mean structure is more efficient than a
+saturated one\textsuperscript{\citeproc{ref-mallinckrodt2008recommendations}{8}}.
+Nonlinearity cannot explain the deficit, since there is none
+at \(\kappa = 1\). We attribute it instead to how the model's
+18-month contrast is built (Methods, ``Analysis models'';
+Results, ``Estimator definition check''). The model keeps a
+treatment main effect that is redundant under randomization.
+That parameter is highly collinear with the interaction.
+Dropping it, as in the common-intercept model, cut the
+empirical SE to 0.188 and
+raised power to 0.678. We note
+that the unconstrained estimator is not standard practice.\textsuperscript{\citeproc{ref-chen2018simulation}{13}} did not use it. Our result is therefore
+a property of this estimator. It does not bear on their
+comparison of slope models with the categorical-time MMRM.
 
-As \(\kappa\) departs from 1, the random-slopes model incurs
-additional, asymmetric bias in estimating the 18-month
-treatment contrast (Results, ``Bias''), consistent with a
-linear-in-time model averaging over a curved trajectory. The
-categorical-time model, by contrast, places no constraint on
-the shape of the mean trajectory and remains approximately
-unbiased regardless of \(\kappa\).
-
-The power deficit at \(\kappa = 1\) cannot be explained by
-nonlinearity, since there is none in that condition, and we
-attribute it instead to how the random-slopes model's 18-month
-contrast is constructed (Methods, ``Analysis models''; Results,
-``Estimator definition check''): the model retains a treatment
-main effect that is not anchored to an observed baseline
-difference (post-baseline-only data, randomized baseline), and
-the reported contrast discards that main effect rather than
-using it or omitting it from the model. Our full-scale check
-(\(n_{\mathrm{rep}} = 1000\) per \(\kappa\), all seven \(\kappa\)
-values) of a constrained estimator that omits the main effect\textsuperscript{\citeproc{ref-liang2000sankhya}{15},\citeproc{ref-liu2015slopes}{16}}
-closed the power gap with the categorical-time MMRM at \(\kappa = 1\)
-(constrained-model power
-0.678 versus
-0.619 for the categorical-time
-MMRM and 0.515 for the
-unconstrained model), and at the most convex condition examined
-(\(\kappa = 0.3\)) the constrained
-estimator reduced the magnitude of, without reversing the sign of, the unconstrained model's
-bias (0.049 versus
-0.225, true
-\(\delta = -0.45\)). We also confirmed, in a separate null-scenario
-simulation (\(\delta = 0\), \(n_{\mathrm{rep}} = 1000\); Results,
-``Type I error under the null''), that all three estimators
-control type I error near the nominal 0.05 level, so the power
-differences reported here are not an artifact of differential
-false-positive rates.
-This is consistent with the hypothesis that the unidentified, unanchored treatment main effect -- not linearity per se -- drove the unconstrained model's power deficit under exact linearity.
+Third, part of the common-intercept model's power advantage
+may come from a liberal test. Over two independent null runs
+it rejected a true null hypothesis in 124 of
+2000 trials (exact binomial
+\(p = 0.016\) against 0.05). The first
+run alone gave 70 of 1000. The
+second gave 54 of
+1000. After size adjustment its power at
+\(\kappa = 1\) is 0.636,
+against 0.608 for the
+categorical-time MMRM.
+A smaller advantage therefore remains under exact linearity.
+These size-adjusted figures rest on critical values from
+the first 1000 null replicates. They are therefore
+approximate, and probably conservative for the
+common-intercept model, since that run showed the larger
+excess. Refitting with an AR(1) residual did not change the
+picture in the second run (Results, ``Type I error under the
+null'').
 
 The practical implication we draw for AD trial design is a
-conditional one: the choice between slope and final-visit
-estimands should be informed by the expected treatment-effect
-trajectory, but only after confirming that the slope estimand is
-implemented with an estimator that does not itself introduce a
-power penalty under linearity, such as the constrained variant
-evaluated here.
-When there is strong biological rationale for a constant rate of slowing (e.g., a treatment that directly modulates the underlying disease rate) and the constrained estimator is used, the slope estimand and random-slopes model may offer a power advantage on par with the categorical-time MMRM.
-When the mechanism suggests delayed onset (as with
-amyloid-clearing antibodies that require months to achieve
-plaque reduction) or early plateau, the final-visit estimand
-with categorical-time MMRM is the safer choice regardless of
-estimator, because it remains approximately unbiased with
-coverage at or above 0.941
-across every \(\kappa\) examined, while both random-slopes variants
-show growing bias away from linearity (Results, ``Bias''; Table 1).
+conditional one. The expected treatment-effect trajectory
+should inform the choice between slope and final-visit
+estimands. If the slope estimand is chosen, the estimator
+should not carry a redundant main effect. Its standard error
+should also be checked under the null. The mechanism may
+instead suggest delayed onset or an early plateau.
+Amyloid-clearing antibodies are an example of delayed onset.
+They need months to reduce plaque. In that case the
+two estimands differ. The final-visit estimand with the
+categorical-time MMRM then targets the month-18 effect
+directly. Even so, at \(\kappa = 3\) the common-intercept model
+performs comparably against \(\delta\). Its coverage is
+0.951, its bias
+0.035, and its power
+0.629, against
+0.641 for the categorical-time MMRM. We
+see no clear advantage for either model at that value.
 
-This conclusion aligns with the regulatory perspective. The
-FDA guidance notes that slope analyses may be considered
-when `the course of the disease is predictable and
-approximately linear'\textsuperscript{\citeproc{ref-fda2018guidance}{9}}. The EMA guideline
-similarly conditions slope-based claims on verifiable
-linearity\textsuperscript{\citeproc{ref-ema2018guideline}{10}}. The ICH E9(R1) estimand
-framework reinforces that the estimand (slope vs.
-final-visit) should be chosen on scientific grounds before
-the statistical model is specified\textsuperscript{\citeproc{ref-ich2019e9r1}{11}}.
+This conclusion fits the EMA guideline. That guideline links
+slope analysis to disease modification. It also asks whether
+linearity holds once a treatment intervenes\textsuperscript{\citeproc{ref-ema2018guideline}{9}}. The ICH E9(R1) estimand framework adds
+that the main estimator should be aligned with a prespecified
+estimand (slope vs.~final-visit)\textsuperscript{\citeproc{ref-ich2019e9r1}{11}}.
 
 The results from recent Phase 3 trials are instructive.
 Visual inspection of CDR-SB trajectories in CLARITY-AD\textsuperscript{\citeproc{ref-vandyck2023lecanemab}{5}} and TRAILBLAZER-ALZ 2\textsuperscript{\citeproc{ref-sims2023donanemab}{6}} suggests that the treatment effect
-separation is not perfectly linear. In CLARITY-AD, the
-treatment-placebo difference appears to widen progressively,
-consistent with \(\kappa > 1\) (delayed onset). This is
-biologically plausible given the time required for amyloid
-clearance. The proportional MMRM approach of\textsuperscript{\citeproc{ref-wang2022proportional}{21}} offers an intermediate option that
-assumes the treatment effect is proportional to the placebo
-trajectory without requiring linearity per se.
+separation is not exactly linear. In CLARITY-AD, the
+treatment-placebo difference appears to widen progressively.
+This is consistent with \(\kappa > 1\) (delayed onset). It is
+also biologically plausible, given the time amyloid
+clearance takes. The proportional model of\textsuperscript{\citeproc{ref-wang2022proportional}{14}} offers a middle option. It assumes the
+treatment effect is proportional to the placebo trajectory.
+It does not require linearity per se. Progression models
+for repeated measures\textsuperscript{\citeproc{ref-raket2022progression}{15}} and natural
+cubic splines\textsuperscript{\citeproc{ref-donohue2023splines}{16}} also avoid a linearity
+assumption. A comparison with these models would be useful.
 
 \subsection{Limitations}\label{limitations}
 
 This study has several limitations beyond the estimator issue
 discussed above.
 
-First, we now include a null scenario (\(\delta = 0\); Results,
-``Type I error under the null'') confirming that all three models
-control type I error near the nominal 0.05 level, so the power
-differences reported here are not an artifact of differential
-false-positive rates. We did not, however, simulate a transient
-early treatment effect that vanishes by month 18 (\(\delta = 0\)
-at \(t_{\max}\) with \(g(t) \not\equiv 0\) at interim visits), which
-is itself a form of nonlinearity that the random-slopes model
-could handle particularly poorly; this remains deferred to
-future work.
+First, consider the null scenario (\(\delta = 0\); Results,
+``Type I error under the null''). It shows that the
+unconstrained model and the categorical-time MMRM have type
+I error near 0.05. The common-intercept model's pooled rate
+of 0.062 over two runs is probably above
+the nominal level. Its unadjusted power may therefore
+overstate its efficiency. Unfortunately, we did not simulate a transient
+early treatment effect that vanishes by month 18. In that
+case \(\delta = 0\) at \(t_{\max}\) with \(g(t) \not\equiv 0\) at
+interim visits. We note that this is itself a form of
+nonlinearity. The random-slopes model could handle it
+particularly poorly. We leave it to future work.
 
 Second, the design uses a single sample size (200 per arm), a
-single effect size, and a single covariance structure, with
-\(n_{\mathrm{sim}} = 1000\) replicates (below the
+single effect size, and a single covariance structure. It
+uses \(n_{\mathrm{rep}} = 1000\) replicates. That is below the
 \(n_{\mathrm{rep}} \geq 2{,}066\) derived in Methods for the
-targeted power MCSE). At 200 per arm the powers observed here
-(0.54-0.66) are well below what CLARITY-AD's actual sample size
-of approximately 900 per arm would deliver, so results should
-be read as a comparison of relative model performance rather
-than as an estimate of that trial's operating characteristics.
+targeted power MCSE. At 200 per arm the powers observed here
+(0.163 to 0.716)
+are well below what CLARITY-AD would deliver. Its actual
+sample size was about 900 per arm. The results should
+therefore be read as a comparison of relative model
+performance. They are not an estimate of that trial's
+operating characteristics.
 
-Third, the simulation uses a relatively simple data-generating
-model with Gaussian outcomes and no missing data. In practice,
-dropout in AD trials is substantial (often 20--30\%) and likely
-informative, which would interact with the linearity assumption
-in ways not captured here. The AR(1) error structure may not
-fully represent the complex correlation patterns in real CDR-SB
-data, and CDR-SB itself is a bounded, discrete score (0-18 in
-half-point steps); the Gaussian data-generating model used here
-can produce out-of-range values and does not reflect this
-discreteness or floor/ceiling behavior.
+Third, the simulation uses a relatively simple
+data-generating model, with Gaussian outcomes and no missing
+data. In practice, dropout in AD trials is substantial and
+likely informative. Dropout would interact with the
+linearity assumption in ways not captured here. The AR(1)
+error structure may not fully represent the complex
+correlation patterns in real CDR-SB data. We also note that
+CDR-SB itself is a bounded, discrete score (0-18 in
+half-point steps). The Gaussian data-generating model used
+here can produce out-of-range values. It does not reflect
+this discreteness or floor/ceiling behavior.
 
-Fourth, neither model adjusts for baseline CDR-SB (Methods,
-``Analysis models''), which departs from standard
-baseline-adjusted change-from-baseline MMRM practice\textsuperscript{\citeproc{ref-mallinckrodt2008recommendations}{8}} and was a deliberate,
-disclosed simplification rather than an oversight; a
-baseline-adjusted variant of both models is future work.
+Fourth, none of the three models uses baseline CDR-SB
+(Methods, ``Analysis models''). This departs from standard
+baseline-adjusted change-from-baseline MMRM practice\textsuperscript{\citeproc{ref-mallinckrodt2008recommendations}{8}}. It also excludes cLDA,
+which keeps baseline in the response vector\textsuperscript{\citeproc{ref-lu2010efficiency}{19}}. We expect baseline to change the
+precision of all three models, and not equally. A
+baseline-adjusted MMRM and a cLDA slope model are therefore
+needed before the power ranking here can be taken as
+general.
 
-Fifth, 95\% CI coverage is computed using the normal critical
-value 1.96 for both models (\texttt{summarize\_results()}), while
-\(p\)-values for the random-slopes model come from a \(t\)
-reference distribution and for the categorical MMRM from a
-Satterthwaite reference distribution; for internal consistency
-each model's coverage should use its own critical value, which
-would very slightly widen the random-slopes model's reported
-intervals.
+Fifth, 95\% CI coverage is computed with the normal critical
+value 1.96 for all three models (\texttt{summarize\_results()}). The
+\(p\)-values, however, use different reference distributions.
+For the random-slopes models they come from a \(t\)
+distribution. For the categorical MMRM they come from a
+Satterthwaite reference distribution. We recomputed coverage
+from the saved replicates with each model's own critical
+value (\texttt{coverage\_model\_df()}), using the degrees of freedom
+implied by its \(p\)-values: 1998 for
+the random-slopes fits and about 398
+for the categorical MMRM (critical values
+1.961 and
+1.966). No coverage value in
+Table 1 changed by more than 0.002.
+This does not correct the common-intercept model's small
+model-based SE.
 
-Future work might incorporate realistic dropout mechanisms, a
-second sample size near 900 per arm with \(n_{\mathrm{rep}} \geq
-2{,}100\) (matching CLARITY-AD; still deferred, see the
-Reproducibility statement), a transient-effect scenario, and
-sensitivity analyses under the ICH E9(R1) framework.
+Future work might add realistic dropout mechanisms and a
+transient-effect scenario. It might also add a second sample
+size near 900 per arm with \(n_{\mathrm{rep}} \geq 2{,}100\)
+(matching CLARITY-AD). Sensitivity analyses under the ICH
+E9(R1) framework would also be useful.
 
 \section{Future research}\label{future-research}
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
 \item
-  \textbf{Incorporate dropout.} Extend the simulation to include
-  informative dropout mechanisms, evaluating how the
-  interaction between nonlinearity and missingness affects
-  bias and coverage under MAR and MNAR assumptions.
+  Incorporate dropout. Extend the simulation to include
+  informative dropout mechanisms. The aim is to see how
+  nonlinearity and missingness together affect bias and
+  coverage under MAR and MNAR assumptions.
 \item
-  \textbf{Additional covariance structures.} Compare unstructured,
-  Toeplitz, and heterogeneous AR(1) covariance models
-  within the categorical-time MMRM to determine whether
+  Additional covariance structures. Compare unstructured,
+  Toeplitz, and heterogeneous AR(1) covariance models within
+  the categorical-time MMRM. The question is whether
   covariance misspecification compounds the effects of mean
   structure misspecification.
 \item
-  \textbf{Proportional models; design expansion.} Evaluate the
-  proportional MMRM\textsuperscript{\citeproc{ref-wang2022proportional}{21}} as an intermediate
-  model that borrows strength across time without full
-  linearity. The constrained longitudinal data analysis (cLDA)
-  variant of the random-slopes model (Methods; Results,
-  ``Estimator definition check'') has now been evaluated at full
-  scale and integrated into Table 1; remaining design-expansion
-  work is a second sample size near 900 per arm with MAR
-  dropout and \(n_{\mathrm{rep}} \geq 2{,}100\) (see the
-  Reproducibility statement).
+  Alternative models; design expansion. Evaluate the
+  proportional model\textsuperscript{\citeproc{ref-wang2022proportional}{14}}, progression
+  models for repeated measures\textsuperscript{\citeproc{ref-raket2022progression}{15}}, and
+  natural cubic splines\textsuperscript{\citeproc{ref-donohue2023splines}{16}}. Each borrows
+  strength across time without full linearity. Add a cLDA
+  slope model that keeps baseline in the response vector\textsuperscript{\citeproc{ref-lu2010efficiency}{19}}, and a baseline-adjusted MMRM. Add a
+  second sample size near 900 per arm, with MAR dropout and
+  \(n_{\mathrm{rep}} \geq 2{,}100\).
 \item
-  \textbf{Nonlinear mixed-effects models.} Investigate whether
-  fitting a power-function or sigmoidal treatment effect
-  model can recover the true \(\kappa\) and provide unbiased
-  estimates even under strong nonlinearity, following the
-  approach of\textsuperscript{\citeproc{ref-wang2024nonlinear}{22}}.
+  Nonlinear mixed-effects models. Investigate whether a
+  power-function or sigmoidal treatment effect model can
+  recover the true \(\kappa\). Such a model might give
+  unbiased estimates even under strong nonlinearity. This
+  would follow the approach of\textsuperscript{\citeproc{ref-wang2024nonlinear}{25}}.
 \item
-  \textbf{Bayesian MMRM.} Evaluate whether Bayesian approaches
-  with weakly informative priors on the treatment effect
-  shape can adaptively borrow information across time points
-  without the rigidity of the linear assumption.
+  Bayesian MMRM. Evaluate Bayesian approaches with weakly
+  informative priors on the treatment effect shape. These
+  might borrow information across time points adaptively.
+  They would avoid the rigidity of the linear assumption.
 \item
-  \textbf{Software development.} Develop an R package that
-  implements the simulation framework and provides
+  Software development. Develop an R package that
+  implements the simulation framework. It would also give
   diagnostic tools for assessing linearity of the treatment
-  effect in observed trial data, building on the \texttt{mmrm}
-  package infrastructure\textsuperscript{\citeproc{ref-sabanesbove2024mmrm}{19}}.
+  effect in observed trial data. It would build on the
+  \texttt{mmrm} package infrastructure\textsuperscript{\citeproc{ref-sabanesbove2024mmrm}{23}}.
 \item
-  \textbf{Applied re-analysis.} Apply these methods to
-  individual patient-level data from completed AD trials
-  (e.g., ADNI placebo arms) to estimate the empirical
+  Applied re-analysis. Apply these methods to individual
+  patient-level data from completed AD trials (e.g., ADNI
+  placebo arms). The goal is to estimate the empirical
   \(\kappa\) for different endpoints and disease stages\textsuperscript{\citeproc{ref-jamalian2023modeling}{12}}.
 \end{enumerate}
 
@@ -1040,59 +1235,46 @@ sensitivity analyses under the ICH E9(R1) framework.
 \addcontentsline{toc}{section}{Reproducibility statement}
 
 This simulation follows the ADEMP reporting framework of
-Morris, White, and Crowther\textsuperscript{\citeproc{ref-morris2019using}{14}}. RNGkind is
-pinned to \texttt{"L\textquotesingle{}Ecuyer-CMRG"}. \texttt{analysis/scripts/run\_sim\_08.R}
-(main design, seed \texttt{20260310}) and
-\texttt{analysis/scripts/run\_sim\_08\_null.R} (null scenario, seed
-\texttt{20260320}, chosen distinct from the main design's seed so the
-two RNG streams never overlap) each set their seed once before
-simulation begins, not inside the per-replicate worker; both
-call the parallel driver \texttt{run\_simulation\_parallel()} in
-\texttt{analysis/scripts/sim\_mmrm\_linearity.R}, which assigns each
-parallel worker its own reproducible \texttt{L\textquotesingle{}Ecuyer-CMRG} substream
-via \texttt{parallel::nextRNGStream()} (documented in that function's
-source comments); \texttt{summarize\_results()} reports the convergence
-rate and Monte Carlo SE for every performance measure (Table 2,
-Table 3). Because work is partitioned across cores rather than
-run on a single stream, results are reproducible at a fixed
-seed and \texttt{mc.cores} but are not bit-identical to a serial
-\texttt{run\_simulation()} run at the same seed. An earlier internal
-audit of this pipeline against the same framework, which
-predates these fixes, is archived at
-\texttt{docs/morris-audit-2026-04-17.md} and is not part of this
-manuscript.
+Morris, White, and Crowther\textsuperscript{\citeproc{ref-morris2019using}{17}}. RNGkind is
+pinned to \texttt{"L\textquotesingle{}Ecuyer-CMRG"}. The script
+\texttt{analysis/scripts/run\_sim\_08.R} runs the main design (seed
+\texttt{20260310}). The script \texttt{analysis/scripts/run\_sim\_08\_null.R}
+runs the null scenario (seed \texttt{20260320}). The script
+\texttt{analysis/scripts/run\_sim\_08\_null\_ar1.R} runs the AR(1) null
+check (seed \texttt{20260330}). We chose distinct seeds so the RNG
+streams do not overlap. Each script sets its seed once
+before simulation begins, not inside the per-replicate
+worker. All three call the parallel driver
+\texttt{run\_simulation\_parallel()} in
+\texttt{analysis/scripts/sim\_mmrm\_linearity.R}. That driver gives
+each parallel job its own \texttt{L\textquotesingle{}Ecuyer-CMRG} substream via
+\texttt{parallel::nextRNGStream()}. Each script fixes the partition
+of replicates into jobs, so the results do not depend on the
+number of cores. \texttt{summarize\_results()} reports the
+convergence rate and Monte Carlo SE for every performance
+measure (Table 2, Table 4). The results are not
+bit-identical to a serial \texttt{run\_simulation()} run at the same
+seed. Exact reproduction also requires the package versions
+recorded in the compendium's \texttt{renv.lock}. A rerun under
+other versions of R or its packages should agree in
+distribution but may not agree digit for digit.
 
-The results in this report are loaded from
-\texttt{analysis/data/derived\_data/sim\_08.rds}
+The results in this report are loaded from three files. The
+first is \texttt{analysis/data/derived\_data/sim\_08.rds}
 (\(n_{\mathrm{rep}} = 1000\) per \(\kappa\), seven values of
-\(\kappa\), all three estimators) and
+\(\kappa\), all three estimators). The second is
 \texttt{analysis/data/derived\_data/sim\_08\_null.rds}
-(\(n_{\mathrm{rep}} = 1000\), \(\delta = 0\), all three estimators).
-To regenerate them:
+(\(n_{\mathrm{rep}} = 1000\), \(\delta = 0\), all three
+estimators). The third is
+\texttt{analysis/data/derived\_data/sim\_08\_null\_ar1.rds}
+(\(\delta = 0\), with the AR(1) common-intercept model). To
+regenerate them:
 
 \begin{verbatim}
 Rscript analysis/scripts/run_sim_08.R
 Rscript analysis/scripts/run_sim_08_null.R
+Rscript analysis/scripts/run_sim_08_null_ar1.R
 \end{verbatim}
-
-One item remains open, deferred beyond this revision's time
-budget:
-
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  \textbf{Design expansion.} A second sample size near 900 per arm
-  (matching CLARITY-AD), MAR dropout, and \(n_{\mathrm{rep}}
-  \geq 2{,}100\) (Limitations; Future research) would require
-  extending \texttt{simulate\_one\_trial()} with a dropout mechanism (not
-  currently implemented) and calling \texttt{run\_simulation\_parallel()}
-  with \texttt{n\_per\_arm\ =\ 900}; on this hardware (8 cores), extrapolating
-  from the main design's wall-clock time, this is estimated to
-  take on the order of an hour or more per design point and was
-  out of scope for this revision. No numbers for this extension
-  are reported in this manuscript.
-\end{enumerate}
 
 \section*{References}\label{references}
 \addcontentsline{toc}{section}{References}
@@ -1101,7 +1283,7 @@ budget:
 \begin{CSLReferences}{0}{1}
 \bibitem[\citeproctext]{ref-cedarbaum2013rationale}
 \CSLLeftMargin{1. }%
-\CSLRightInline{Cedarbaum JM, Jaros M, Hernandez C, et al. Rationale for use of the clinical dementia rating sum of boxes as a primary outcome in {Alzheimer's} disease clinical trials. \emph{Alzheimer's \& Dementia}. 2013;9(Suppl):S45-S55. doi:\href{https://doi.org/10.1016/j.jalz.2011.09.229}{10.1016/j.jalz.2011.09.229}}
+\CSLRightInline{Cedarbaum JM, Jaros M, Hernandez C, et al. Rationale for use of the clinical dementia rating sum of boxes as a primary outcome in {Alzheimer's} disease clinical trials. \emph{Alzheimer's \& Dementia}. 2013;9(Suppl):S45-S55. doi:\href{https://doi.org/10.1016/j.jalz.2011.11.002}{10.1016/j.jalz.2011.11.002}}
 
 \bibitem[\citeproctext]{ref-coley2011suitability}
 \CSLLeftMargin{2. }%
@@ -1131,17 +1313,17 @@ budget:
 \CSLLeftMargin{8. }%
 \CSLRightInline{Mallinckrodt CH, Lane PW, Schnell D, Peng Y, Mancuso JP. Recommendations for the primary analysis of continuous endpoints in longitudinal clinical trials. \emph{Drug Information Journal}. 2008;42(4):303-319. doi:\href{https://doi.org/10.1177/009286150804200402}{10.1177/009286150804200402}}
 
-\bibitem[\citeproctext]{ref-fda2018guidance}
-\CSLLeftMargin{9. }%
-\CSLRightInline{U.S. Food and Drug Administration. Early {Alzheimer's} disease: Developing drugs for treatment; guidance for industry. Published online 2018.}
-
 \bibitem[\citeproctext]{ref-ema2018guideline}
-\CSLLeftMargin{10. }%
+\CSLLeftMargin{9. }%
 \CSLRightInline{European Medicines Agency. Guideline on the clinical investigation of medicines for the treatment of {Alzheimer's} disease. Published online 2018.}
+
+\bibitem[\citeproctext]{ref-fda2018guidance}
+\CSLLeftMargin{10. }%
+\CSLRightInline{U.S. Food and Drug Administration. Early {Alzheimer's} disease: Developing drugs for treatment; guidance for industry. Published online 2018.}
 
 \bibitem[\citeproctext]{ref-ich2019e9r1}
 \CSLLeftMargin{11. }%
-\CSLRightInline{International Council for Harmonisation. ICH {E9(R1)} addendum on estimands and sensitivity analysis in clinical trials. \emph{Statistics in Medicine}. 2020;39(27):3993-4012. doi:\href{https://doi.org/10.1002/sim.8646}{10.1002/sim.8646}}
+\CSLRightInline{International Council for Harmonisation of Technical Requirements for Pharmaceuticals for Human Use. Addendum on estimands and sensitivity analysis in clinical trials to the guideline on statistical principles for clinical trials {E9(R1)}. Published online 2019.}
 
 \bibitem[\citeproctext]{ref-jamalian2023modeling}
 \CSLLeftMargin{12. }%
@@ -1151,40 +1333,52 @@ budget:
 \CSLLeftMargin{13. }%
 \CSLRightInline{Chen YF, Ni X, Fleisher AS, Zhou W, Aisen P, Mohs R. A simulation study comparing slope model with mixed-model repeated measure to assess cognitive data in clinical trials of {Alzheimer's} disease. \emph{Alzheimer's \& Dementia: Translational Research \& Clinical Interventions}. 2018;4(1):46-53. doi:\href{https://doi.org/10.1016/j.trci.2017.12.002}{10.1016/j.trci.2017.12.002}}
 
-\bibitem[\citeproctext]{ref-morris2019using}
+\bibitem[\citeproctext]{ref-wang2022proportional}
 \CSLLeftMargin{14. }%
+\CSLRightInline{Wang G, Liu L, Li Y, et al. Proportional constrained longitudinal data analysis models for clinical trials in sporadic {Alzheimer's} disease. \emph{Alzheimer's \& Dementia: Translational Research \& Clinical Interventions}. 2022;8(1):e12286. doi:\href{https://doi.org/10.1002/trc2.12286}{10.1002/trc2.12286}}
+
+\bibitem[\citeproctext]{ref-raket2022progression}
+\CSLLeftMargin{15. }%
+\CSLRightInline{Raket LL. Progression models for repeated measures: Estimating novel treatment effects in progressive diseases. \emph{Statistics in Medicine}. 2022;41(28):5537-5557. doi:\href{https://doi.org/10.1002/sim.9581}{10.1002/sim.9581}}
+
+\bibitem[\citeproctext]{ref-donohue2023splines}
+\CSLLeftMargin{16. }%
+\CSLRightInline{Donohue MC, Langford O, Insel PS, et al. Natural cubic splines for the analysis of {Alzheimer's} clinical trials. \emph{Pharmaceutical Statistics}. 2023;22(3):508-519. doi:\href{https://doi.org/10.1002/pst.2285}{10.1002/pst.2285}}
+
+\bibitem[\citeproctext]{ref-morris2019using}
+\CSLLeftMargin{17. }%
 \CSLRightInline{Morris TP, White IR, Crowther MJ. Using simulation studies to evaluate statistical methods. \emph{Statistics in Medicine}. 2019;38(11):2074-2102. doi:\href{https://doi.org/10.1002/sim.8086}{10.1002/sim.8086}}
 
 \bibitem[\citeproctext]{ref-liang2000sankhya}
-\CSLLeftMargin{15. }%
+\CSLLeftMargin{18. }%
 \CSLRightInline{Liang KY, Zeger SL. Longitudinal data analysis of continuous and discrete responses for pre-post designs. \emph{Sankhyā: The Indian Journal of Statistics, Series B}. 2000;62(1):134-148.}
 
+\bibitem[\citeproctext]{ref-lu2010efficiency}
+\CSLLeftMargin{19. }%
+\CSLRightInline{Lu K. On efficiency of constrained longitudinal data analysis versus longitudinal analysis of covariance. \emph{Biometrics}. 2010;66(3):891-896. doi:\href{https://doi.org/10.1111/j.1541-0420.2009.01332.x}{10.1111/j.1541-0420.2009.01332.x}}
+
 \bibitem[\citeproctext]{ref-liu2015slopes}
-\CSLLeftMargin{16. }%
+\CSLLeftMargin{20. }%
 \CSLRightInline{Liu-Seifert H, Zhang S, D'Souza DN, Siemers ER. Analyzing longitudinal clinical trial data using slope models with random intercepts and random slopes. \emph{Clinical Trials}. 2015;12(5):523-530. doi:\href{https://doi.org/10.1177/1740774515594089}{10.1177/1740774515594089}}
 
 \bibitem[\citeproctext]{ref-liang1986longitudinal}
-\CSLLeftMargin{17. }%
+\CSLLeftMargin{21. }%
 \CSLRightInline{Liang KY, Zeger SL. Longitudinal data analysis using generalized linear models. \emph{Biometrika}. 1986;73(1):13-22. doi:\href{https://doi.org/10.1093/biomet/73.1.13}{10.1093/biomet/73.1.13}}
 
 \bibitem[\citeproctext]{ref-fitzmaurice2011applied}
-\CSLLeftMargin{18. }%
+\CSLLeftMargin{22. }%
 \CSLRightInline{Fitzmaurice GM, Laird NM, Ware JH. \emph{Applied Longitudinal Analysis}. 2nd ed. John Wiley \& Sons; 2011.}
 
 \bibitem[\citeproctext]{ref-sabanesbove2024mmrm}
-\CSLLeftMargin{19. }%
+\CSLLeftMargin{23. }%
 \CSLRightInline{Sabanés Bové D, Dedic J, Kelkhoff D, Sabanero G, Li L. \emph{{mmrm}: Mixed Models for Repeated Measures}.; 2024. \url{https://CRAN.R-project.org/package=mmrm}}
 
 \bibitem[\citeproctext]{ref-ard2011}
-\CSLLeftMargin{20. }%
+\CSLLeftMargin{24. }%
 \CSLRightInline{Ard MC, Edland SD. Power calculations for clinical trials in {Alzheimer's} disease. \emph{Journal of Alzheimer's Disease}. 2011;26(3):369-377. doi:\href{https://doi.org/10.3233/JAD-2011-0062}{10.3233/JAD-2011-0062}}
 
-\bibitem[\citeproctext]{ref-wang2022proportional}
-\CSLLeftMargin{21. }%
-\CSLRightInline{Wang G, Liu L, Li Y, et al. Proportional constrained longitudinal data analysis models for clinical trials in sporadic {Alzheimer's} disease. \emph{Alzheimer's \& Dementia: Translational Research \& Clinical Interventions}. 2022;8(1):e12286. doi:\href{https://doi.org/10.1002/trc2.12286}{10.1002/trc2.12286}}
-
 \bibitem[\citeproctext]{ref-wang2024nonlinear}
-\CSLLeftMargin{22. }%
+\CSLLeftMargin{25. }%
 \CSLRightInline{Wang G, Wang W, Mangal B, et al. Novel non-linear models for clinical trial analysis with longitudinal data: A tutorial using {SAS} for both frequentist and {Bayesian} methods. \emph{Statistics in Medicine}. 2024;43(15):2987-3004.}
 
 \end{CSLReferences}

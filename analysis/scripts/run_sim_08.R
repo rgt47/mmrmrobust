@@ -50,6 +50,10 @@ sim_raw <- run_simulation_parallel(
   n_rep     = n_sim_reps,
   kappa_vec = c(0.3, 0.5, 0.7, 1.0, 1.5, 2.0, 3.0),
   mc.cores  = mc_cores,
+  # One job per kappa. This is the partition the default rule gives
+  # for mc.cores <= 7 (inferred: the cached file was made on an 8-core
+  # host, so mc.cores = 7). Pinning it removes the core dependence.
+  n_chunks_per_kappa = 1,
   n_per_arm = 200,
   delta     = -0.45
 )
@@ -57,5 +61,15 @@ sim_summary <- summarize_results(sim_raw, true_delta = -0.45)
 
 out_path <- file.path(root, "analysis", "data", "derived_data",
   "sim_08.rds")
-saveRDS(list(res = sim_raw, summary = sim_summary), out_path)
+saveRDS(
+  list(
+    res = sim_raw, summary = sim_summary,
+    run_info = list(
+      mc_cores = mc_cores, n_chunks_per_kappa = 1,
+      seed = 20260310, r_version = R.version.string,
+      session = utils::sessionInfo()
+    )
+  ),
+  out_path
+)
 message("Saved ", out_path)

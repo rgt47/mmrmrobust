@@ -190,3 +190,101 @@ expect_true(
   all(!is.na(par_res$slope_c_est)),
   info = "run_simulation_parallel's constrained-slope estimates converge"
 )
+
+# --- slope_estimand(): true value of the slope estimand ---------------
+
+expect_equal(
+  slope_estimand(1, delta = -0.45), -0.45,
+  info = "at kappa = 1 the slope estimand equals the final-visit effect"
+)
+t_post <- seq(3, 18, by = 3)
+g_post <- -0.45 * (t_post / 18)^0.3
+expect_equal(
+  slope_estimand(0.3, delta = -0.45),
+  unname(coef(lm(g_post ~ I(t_post / 12)))[2]) * 1.5,
+  info = "slope estimand is the OLS slope of delta * g over months 3-18"
+)
+expect_true(
+  abs(slope_estimand(0.3)) < 0.45 && abs(slope_estimand(3)) > 0.45,
+  info = "early onset shrinks, delayed onset enlarges the slope estimand"
+)
+
+# For balanced, complete data the unconstrained random-slopes
+# estimate equals the per-arm OLS slope difference on the arm means
+# (the mean model spans each subject's random-effects design). The
+# Results section relies on this to call its kappa != 1 bias an
+# estimand gap.
+set.seed(20261119)
+dat_k <- simulate_one_trial(n_per_arm = 60, delta = -0.45, kappa = 0.3)
+fit_k <- fit_models(dat_k, fit_constrained = FALSE)
+post_k <- dat_k[dat_k$visit > 0, ]
+arm_means <- aggregate(y ~ trt + time_yr, data = post_k, FUN = mean)
+ols_slope <- function(a) {
+  d <- arm_means[arm_means$trt == a, ]
+  unname(coef(lm(y ~ time_yr, data = d))[2])
+}
+expect_equal(
+  unname(fit_k$slope["est"]), (ols_slope(1) - ols_slope(0)) * 1.5,
+  tolerance = 1e-6,
+  info = "unconstrained lme contrast equals per-arm OLS slope difference"
+)
+
+# --- opt-in AR(1) common-intercept model ------------------------------
+
+expect_false(
+  "slope_c_ar1" %in% names(fits),
+  info = "the AR(1) model is off by default, so cached results regenerate"
+)
+fits_ar1 <- fit_models(dat_fit, fit_ar1 = TRUE)
+expect_true(
+  !is.na(fits_ar1$slope_c_ar1["est"]) && fits_ar1$slope_c_ar1["se"] > 0,
+  info = "fit_ar1 = TRUE returns a converged AR(1) common-intercept contrast"
+)
+expect_equal(
+  fits_ar1$slope_c, fits$slope_c,
+  info = "the AR(1) fit leaves the default model's result unchanged"
+)
+
+# --- fixed job partition ------------------------------------------------
+
+RNGkind("L'Ecuyer-CMRG")
+set.seed(20261119)
+part_a <- run_simulation_parallel(
+  n_rep = 2, kappa_vec = 1.0, mc.cores = 1, n_chunks_per_kappa = 2,
+  n_per_arm = 30, delta = -0.45
+)
+set.seed(20261119)
+part_b <- run_simulation_parallel(
+  n_rep = 2, kappa_vec = 1.0, mc.cores = 2, n_chunks_per_kappa = 2,
+  n_per_arm = 30, delta = -0.45
+)
+expect_equal(
+  part_a$slope_est, part_b$slope_est,
+  info = "a pinned job partition makes results independent of mc.cores"
+)
+
+# --- implied_df() / coverage_model_df(): per-model critical values ----
+local({
+  t_vals <- c(-2.5, 1.1, 0.7, -3.2)
+  p_vals <- 2 * stats::pt(-abs(t_vals), df = 50)
+  expect_equal(
+    implied_df(t_vals, rep(1, 4), p_vals), rep(50, 4),
+    tolerance = 1e-6,
+    info = 'implied_df() recovers the df used to make the p-values'
+  )
+  expect_true(
+    is.na(implied_df(0.01, 1, 0.99)),
+    info = 'implied_df() returns NA when p is too close to 1'
+  )
+  toy <- data.frame(
+    kappa = rep(1, 4),
+    m_est = c(-0.45, -0.45 + 1.99, -0.45 - 2.5, -0.45 + 0.5),
+    m_se = rep(1, 4)
+  )
+  toy$m_pval <- 2 * stats::pt(-abs(toy$m_est), df = 10)
+  cv <- coverage_model_df(toy, true_delta = -0.45, models = 'm')
+  expect_equal(cv$m_df, 10, tolerance = 1e-6,
+    info = 'coverage_model_df() uses the median implied df')
+  expect_equal(cv$m_coverage_t, 0.75,
+    info = '1.99 is inside qt(0.975, 10) = 2.23, 2.5 is outside')
+})

@@ -53,6 +53,10 @@ sim_null_raw <- run_simulation_parallel(
   n_rep     = n_sim_reps,
   kappa_vec = 1.0,
   mc.cores  = mc_cores,
+  # Seven jobs, the partition the default rule gives at mc.cores = 7
+  # (the cached file was made with 7 cores). Pinned so results
+  # do not depend on the host's core count.
+  n_chunks_per_kappa = 7,
   n_per_arm = 200,
   delta     = 0
 )
@@ -60,5 +64,15 @@ sim_null_summary <- summarize_results(sim_null_raw, true_delta = 0)
 
 out_path <- file.path(root, "analysis", "data", "derived_data",
   "sim_08_null.rds")
-saveRDS(list(res = sim_null_raw, summary = sim_null_summary), out_path)
+saveRDS(
+  list(
+    res = sim_null_raw, summary = sim_null_summary,
+    run_info = list(
+      mc_cores = mc_cores, n_chunks_per_kappa = 7,
+      seed = 20260320, r_version = R.version.string,
+      session = utils::sessionInfo()
+    )
+  ),
+  out_path
+)
 message("Saved ", out_path)

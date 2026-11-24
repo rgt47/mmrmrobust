@@ -1,142 +1,67 @@
 # Data Directory
 
-This directory contains all data files for the project, organized by processing stage.
+This project is a Monte Carlo simulation study. It uses no
+participant-level or external data. Every file in
+`derived_data/` is simulated output written by a driver script
+in `analysis/scripts/`, and `analysis/report/report.Rmd` reads
+these files directly instead of refitting the models at render
+time.
 
-## Directory Structure
+## Directory structure
 
 ```
 data/
-├── raw_data/           # Original, untouched data files
-├── derived_data/       # Cleaned and processed data files
-└── README.md          # This file - data documentation
+├── raw_data/
+│   └── references/   Source PDFs (guidelines, papers) checked
+│                     while writing the manuscript; not data
+├── derived_data/     Saved simulation output (.rds)
+└── README.md
 ```
 
-## Raw Data (`raw_data/`)
+## Derived data (`derived_data/`)
 
-**Source**: Palmer Station Antarctica LTER and K. Gorman (CSV export)  
-**Date collected**: 2007-2009  
-**Collected by**: Dr. Kristen Gorman, Palmer Station Antarctica LTER
+| File | Generating script | Design | Seed |
+|------|-------------------|--------|------|
+| `sim_08.rds` | `run_sim_08.R` | delta = -0.45, kappa in {0.3, 0.5, 0.7, 1, 1.5, 2, 3}, 1000 replicates per kappa | 20260310 |
+| `sim_08_null.rds` | `run_sim_08_null.R` | delta = 0, kappa = 1, 1000 replicates | 20260320 |
+| `sim_08_null_ar1.rds` | `run_sim_08_null_ar1.R` | delta = 0, kappa = 1, 1000 replicates, adds the opt-in AR(1)-residual common-intercept fit | 20260330 |
 
-| File | Description | Size | Format |
-|------|-------------|------|---------|
-| `penguins.csv` | Palmer Penguins dataset with morphometric measurements | ~8 KB | CSV |
+All three scripts call `RNGkind("L'Ecuyer-CMRG")` and
+`set.seed()` once, then run `run_simulation_parallel()` from
+`analysis/scripts/sim_mmrm_linearity.R`, which gives each job
+its own RNG substream. The data-generating model and the fitted
+models are documented in that file and in the report's Methods.
 
-### Important Notes:
-- **DO NOT MODIFY** files in `raw_data/` - these are the source of truth
-- Original data from palmerpenguins R package, exported as CSV
-- Missing values coded as: `NA`
-- Contains 344 observations of 8 variables
+Each `.rds` file is a list with:
 
-## Derived Data (`derived_data/`)
+- `res`: one row per replicate, with `kappa`, `rep`, and for
+  each model prefix (`slope`, `slope_c`, `cat`, and `slope_c_ar1`
+  in the AR(1) file) the columns `_est`, `_se`, `_pval`, and
+  `_conv`. Estimates and SEs are on the 18-month scale.
+- `summary`: in `sim_08.rds` and `sim_08_null.rds`, one row
+  per kappa from `summarize_results()` (bias, empirical and
+  model-based SE, power, coverage, convergence, and Monte Carlo
+  SEs; under the null, `*_power` is the type I error rate). In
+  `sim_08_null_ar1.rds`, one row per model with `model`,
+  `n_conv`, `type1`, `emp_se`, `mean_se`, and `mcse_type1`.
+- `run_info` (files written after 2026-11-19 only): cores, job
+  partition, seed, R version, and `sessionInfo()`.
 
-Processed data files created by analysis scripts. These can be regenerated from raw data.
+## Regenerating
 
-| File | Source Script | Description | Created |
-|------|---------------|-------------|---------|
-| `penguins_subset.csv` | `scripts/01_data_preparation.R` | First 50 records with log-transformed body mass | [Date] |
+From the `mmrmrobust` package root, inside the project's locked
+environment (Docker image plus `renv.lock`):
 
-### Processing Steps Applied:
-- Selected first 50 records from original dataset
-- Created log-transformed body mass variable (`log_body_mass_g`)
-- Retained all original variables for reference
-- Filtered out any records with missing body mass values
-
-## Data Dictionary
-
-### Raw Penguin Data Fields (`penguins.csv`)
-| Column | Type | Description | Valid Values | Missing Code |
-|--------|------|-------------|--------------|--------------|
-| `species` | character | Penguin species | Adelie, Chinstrap, Gentoo | NA |
-| `island` | character | Island in Palmer Archipelago | Biscoe, Dream, Torgersen | NA |
-| `bill_length_mm` | numeric | Bill length in millimeters | 32.1-59.6 | NA |
-| `bill_depth_mm` | numeric | Bill depth in millimeters | 13.1-21.5 | NA |
-| `flipper_length_mm` | integer | Flipper length in millimeters | 172-231 | NA |
-| `body_mass_g` | integer | Body mass in grams | 2700-6300 | NA |
-| `sex` | character | Penguin sex | male, female | NA |
-| `year` | integer | Study year | 2007, 2008, 2009 | None |
-
-### Derived Penguin Data Fields (`penguins_subset.csv`)
-| Column | Type | Description | Units | Range | Missing Code |
-|--------|------|-------------|-------|-------|--------------|
-| `species` | character | Penguin species (unchanged) | - | Adelie, Chinstrap, Gentoo | NA |
-| `island` | character | Island location (unchanged) | - | Biscoe, Dream, Torgersen | NA |
-| `bill_length_mm` | numeric | Bill length (unchanged) | mm | 32.1-59.6 | NA |
-| `bill_depth_mm` | numeric | Bill depth (unchanged) | mm | 13.1-21.5 | NA |
-| `flipper_length_mm` | integer | Flipper length (unchanged) | mm | 172-231 | NA |
-| `body_mass_g` | integer | Body mass (unchanged) | g | 2700-6300 | NA |
-| `log_body_mass_g` | numeric | Natural log of body mass | log(g) | ~7.9-8.7 | NA |
-| `sex` | character | Penguin sex (unchanged) | - | male, female | NA |
-| `year` | integer | Study year (unchanged) | - | 2007, 2008, 2009 | None |
-
-## Data Quality Notes
-
-### Known Issues:
-- Original dataset has some missing values in `bill_length_mm`, `bill_depth_mm`, `flipper_length_mm`, and `sex` variables
-- Missing body mass values are excluded from subset (log transformation requires non-missing, positive values)
-- Subset represents only first 50 records, may not be representative of full dataset
-
-### Quality Checks Performed:
-- Verified all body mass values are positive before log transformation
-- Confirmed subset maintains original data types and relationships
-- Validated log transformation produces reasonable values (7.9-8.7 range)
-
-## Example Usage
-
-### Load and explore subset data:
-```r
-library(here)
-library(dplyr)
-
-# Load processed data
-penguins_subset <- read.csv(here("data", "derived_data", "penguins_subset.csv"))
-
-# Quick summary
-summary(penguins_subset$log_body_mass_g)
-
-# Compare original vs log-transformed
-plot(penguins_subset$body_mass_g, penguins_subset$log_body_mass_g)
+```
+Rscript analysis/scripts/run_sim_08.R
+Rscript analysis/scripts/run_sim_08_null.R
+Rscript analysis/scripts/run_sim_08_null_ar1.R
 ```
 
-## Reproducibility
-
-To regenerate all derived data:
-```r
-source("scripts/01_data_preparation.R")
-```
-
-Example data preparation script:
-```r
-# scripts/01_data_preparation.R
-library(here)
-library(dplyr)
-
-# Read raw penguins data
-penguins_raw <- read.csv(here("data", "raw_data", "penguins.csv"))
-
-# Create subset with first 50 records and log transformation
-penguins_subset <- penguins_raw %>%
-  slice_head(n = 50) %>%                    # First 50 records
-  filter(!is.na(body_mass_g)) %>%           # Remove missing body mass
-  mutate(log_body_mass_g = log(body_mass_g)) # Add log transformation
-
-# Save processed data
-write.csv(penguins_subset, 
-         here("data", "derived_data", "penguins_subset.csv"),
-         row.names = FALSE)
-```
-
-## References
-
-- Gorman KB, Williams TD, Fraser WR (2014). Ecological sexual dimorphism and environmental variability within a community of Antarctic penguins (genus Pygoscelis). PLoS ONE 9(3):e90081. https://doi.org/10.1371/journal.pone.0090081
-- Horst AM, Hill AP, Gorman KB (2020). palmerpenguins: Palmer Archipelago (Antarctica) penguin data. R package version 0.1.0. https://allisonhorst.github.io/palmerpenguins/
-
-## Contact
-
-For questions about this data, contact:
-- **Original data source**: Dr. Kristen Gorman, kgorman@ucsd.edu  
-- **Data analyst**: [Analyst name, email]
-- **Project lead**: [Project lead name, email]
-
----
-*Last updated*: [YYYY-MM-DD]  
-*Generated by*: [Author name]
+The main design took about 0.3 s per replicate on one core in
+a timed trial on 2026-11-23, so roughly 35 minutes serial for
+7,000 replicates (the header of `run_sim_08.R` gives an older,
+higher estimate). Results regenerated outside the locked
+environment may differ slightly from the saved files; see the
+report's Reproducibility statement. Overwriting any of these
+files changes the numbers in the report.
